@@ -1,0 +1,836 @@
+<section class="page page--dark">
+  <div class="page-header">
+    <div>
+      <h1>Central floor plan with live room status and alerts.</h1>
+      <p>Monitor rooms by floor, ward, and parameter in real time.</p>
+    </div>
+    <div class="header-actions">
+      <form class="role-switch" id="roleSwitchForm" method="get" action="/">
+        <label>
+          Role
+          <select name="role">
+            <option value="manager" <%= role === 'manager' ? 'selected' : '' %>>Energy Manager</option>
+            <option value="technician" <%= role === 'technician' ? 'selected' : '' %>>Maintenance Technician</option>
+            <option value="ward" <%= role === 'ward' ? 'selected' : '' %>>Ward Manager</option>
+            <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>Admin</option>
+          </select>
+        </label>
+        <button class="btn btn--ghost btn--sm" type="submit">Switch</button>
+      </form>
+      <a class="btn btn--primary" href="/analytics">View Trends</a>
+    </div>
+  </div>
+
+  <div class="dashboard-stage">
+    <div class="dashboard-backdrop">
+      <canvas id="threeCanvas" class="model-canvas" aria-label="3D building model"></canvas>
+      <div class="model-tooltip" id="modelTooltip" role="status" aria-live="polite"></div>
+      <div class="model-loading" id="dashboardModelLoading">
+        <img src="/images/intial.svg" alt="Loading model" />
+      </div>
+    </div>
+
+    <div class="grid grid--main dashboard-content">
+    <div class="card floorplan-card">
+      <div class="card__header">
+        <div>Floor Plan</div>
+        <div class="card__header-actions">
+          <div class="status-legend">
+            <span><span class="status-dot status-dot--ok"></span>Normal</span>
+            <span><span class="status-dot status-dot--warn"></span>Warning</span>
+            <span><span class="status-dot status-dot--alert"></span>Critical</span>
+          </div>
+          <a class="btn btn--ghost btn--sm" href="/floor" id="openFloorView">Open Floor View</a>
+        </div>
+      </div>
+      <%
+        const roomOrderList = (() => {
+          if(typeof roomOrder !== 'undefined' && roomOrder.length){
+            return roomOrder;
+          }
+          if(typeof roomBindings !== 'undefined'){
+            return Object.values(roomBindings);
+          }
+          return [];
+        })();
+        function metricSeed(value){
+          let hash = 0;
+          const text = String(value || '');
+          for(let i = 0; i < text.length; i += 1){
+            hash = ((hash << 5) - hash) + text.charCodeAt(i);
+            hash |= 0;
+          }
+          return Math.abs(hash);
+        }
+        function roomMetrics(seed){
+          const value = metricSeed(seed);
+          const temp = 20 + (value % 12) + (value % 9) / 10;
+          const co2 = 420 + (value % 700);
+          const power = 6 + (value % 20);
+          return { temp, co2, power };
+        }
+        function statusFromMetrics(metrics){
+          if(metrics.temp > 26 || metrics.co2 > 900) return 'alert';
+          if(metrics.temp > 24 || metrics.co2 > 800) return 'warn';
+          return 'ok';
+        }
+        function wardFromId(roomId){
+          const id = String(roomId || '');
+          if(id.includes('ER')) return 'ER';
+          if(id.includes('ICU')) return 'ICU';
+          if(id.includes('OT')) return 'OT';
+          if(id.includes('WARD')) return 'Ward';
+          if(id.includes('IMG') || id.includes('XRAY') || id.includes('CT') || id.includes('US')) return 'Imaging';
+          if(id.includes('STAFF') || id.includes('CALL')) return 'Staff';
+          if(id.includes('CLEAN') || id.includes('DIRTY')) return 'Utility';
+          if(id.includes('SERV') || id.includes('WASTE')) return 'Service';
+          if(id.includes('PACU') || id.includes('POSTOP')) return 'PACU';
+          if(id.includes('CONS') || id.includes('ADMIN')) return 'Admin';
+          if(id.includes('REG') || id.includes('WAIT') || id.includes('LOBBY')) return 'Public';
+          if(id.includes('EQUIP')) return 'Equip';
+          return 'Room';
+        }
+        function labelFromId(roomId){
+          const id = String(roomId || '');
+          if(id === 'G-REG') return 'Registration';
+          if(id === 'G-WAIT') return 'Waiting Lounge';
+          if(id === 'G-LOBBY') return 'Waiting Area';
+          if(id === 'G-ER-TRIAGE') return 'ER Triage';
+          if(id === 'G-ER-BAY1') return 'ER Bay 1';
+          if(id === 'G-ER-BAY2') return 'ER Bay 2';
+          if(id === 'G-ER-ISO') return 'ER Isolation';
+          if(id === 'G-ER-RESUS') return 'Resuscitation';
+          if(id === 'G-XRAY') return 'X-ray';
+          if(id === 'G-CT') return 'CT';
+          if(id === 'G-US') return 'Ultrasound';
+          if(id === 'G-IMG-CTRL') return 'Imaging Control';
+          if(id === 'G-SERVICE') return 'Ambulance / Service';
+          if(id === 'G-WASTE') return 'Waste Holding';
+          if(id === 'F-ICU1') return 'ICU 1';
+          if(id === 'F-ICU2') return 'ICU 2';
+          if(id === 'F-ICU3') return 'ICU 3';
+          if(id === 'F-ICU-ISO') return 'ICU Isolation';
+          if(id === 'F-ICU-NURSE') return 'ICU Nurse Station';
+          if(id === 'F-WARD-A1') return 'Ward A1';
+          if(id === 'F-WARD-A2') return 'Ward A2';
+          if(id === 'F-WARD-B1') return 'Ward B1';
+          if(id === 'F-WARD-B2') return 'Ward B2';
+          if(id === 'F-PACU') return 'PACU';
+          if(id === 'F-POSTOP') return 'Post-op Bay';
+          if(id === 'F-OT1') return 'OT Room 1';
+          if(id === 'F-OT2') return 'OT Room 2';
+          if(id === 'F-SCRUB') return 'Scrub & Gown';
+          if(id === 'F-ANESTH') return 'Anesthesia Prep';
+          if(id === 'F-STERILE') return 'Sterile Store';
+          if(id === 'G-CLEAN' || id === 'F-CLEAN') return 'Clean Utility';
+          if(id === 'G-DIRTY' || id === 'F-DIRTY') return 'Dirty Utility';
+          return id.replace(/^G-|^F-/, '').replace(/-/g, ' ');
+        }
+        const defaultRooms = [
+          { id: 'ER-01', name: 'ER Triage', status: 'alert', type: 'ER', floor: 'ground', ward: 'ER' },
+          { id: 'ER-02', name: 'ER Bay 1', status: 'warn', type: 'ER', floor: 'ground', ward: 'ER' },
+          { id: 'ER-03', name: 'ER Bay 2', status: 'ok', type: 'ER', floor: 'ground', ward: 'ER' },
+          { id: 'IMG-01', name: 'CT', status: 'ok', type: 'Imaging', floor: 'ground', ward: 'Imaging' },
+          { id: 'IMG-02', name: 'X-ray', status: 'warn', type: 'Imaging', floor: 'ground', ward: 'Imaging' },
+          { id: 'ICU-01', name: 'ICU 1', status: 'ok', type: 'ICU', floor: 'first', ward: 'ICU' },
+          { id: 'ICU-02', name: 'ICU 2', status: 'warn', type: 'ICU', floor: 'first', ward: 'ICU' },
+          { id: 'OT-01', name: 'OT 1', status: 'ok', type: 'OT', floor: 'first', ward: 'OT' },
+          { id: 'OT-02', name: 'OT 2', status: 'ok', type: 'OT', floor: 'first', ward: 'OT' },
+          { id: 'WARD-01', name: 'Ward A1', status: 'ok', type: 'Ward', floor: 'first', ward: 'Ward' },
+          { id: 'WARD-02', name: 'Ward A2', status: 'warn', type: 'Ward', floor: 'first', ward: 'Ward' },
+          { id: 'WARD-03', name: 'Ward B1', status: 'ok', type: 'Ward', floor: 'first', ward: 'Ward' },
+          { id: 'WARD-04', name: 'Ward B2', status: 'alert', type: 'Ward', floor: 'first', ward: 'Ward' },
+          { id: 'LAB-01', name: 'Lab', status: 'ok', type: 'Support', floor: 'ground', ward: 'Support' },
+          { id: 'UTIL-01', name: 'Clean Utility', status: 'ok', type: 'Utility', floor: 'ground', ward: 'Utility' },
+          { id: 'UTIL-02', name: 'Dirty Utility', status: 'warn', type: 'Utility', floor: 'ground', ward: 'Utility' }
+        ];
+        const rooms = roomOrderList.length
+          ? roomOrderList.map((id) => {
+              const floor = String(id).startsWith('F-') ? 'first' : 'ground';
+              const ward = wardFromId(id);
+              return {
+                id,
+                name: labelFromId(id),
+                status: 'ok',
+                type: ward,
+                floor,
+                ward
+              };
+            })
+          : defaultRooms.map((room) => ({ ...room, status: 'ok' }));
+        const alertCount = Math.min(5, rooms.length);
+        const warnCount = Math.min(3, alertCount);
+        const flaggedIds = rooms
+          .slice()
+          .sort((a, b) => metricSeed(b.id) - metricSeed(a.id))
+          .slice(0, alertCount)
+          .map((room) => room.id);
+        rooms.forEach((room) => {
+          const idx = flaggedIds.indexOf(room.id);
+          if(idx === -1){
+            room.status = 'ok';
+          } else if(idx < warnCount){
+            room.status = 'warn';
+          } else {
+            room.status = 'alert';
+          }
+        });
+        const wardOptions = [];
+        rooms.forEach((room) => { if(room.ward && !wardOptions.includes(room.ward)) wardOptions.push(room.ward); });
+        function mistStyle(room){
+          const metrics = roomMetrics(room.id || room.name);
+          const tempTone = metrics.temp > 26
+            ? 'rgba(239,68,68,0.18)'
+            : metrics.temp > 24
+              ? 'rgba(245,158,11,0.16)'
+              : 'rgba(59,130,246,0.16)';
+          const co2Tone = metrics.co2 > 900
+            ? 'rgba(239,68,68,0.14)'
+            : metrics.co2 > 800
+              ? 'rgba(245,158,11,0.14)'
+              : 'rgba(16,185,129,0.14)';
+          return `background: radial-gradient(circle at top left, ${tempTone}, transparent 55%), radial-gradient(circle at bottom right, ${co2Tone}, transparent 60%);`;
+        }
+      %>
+      <div class="filters filters--compact">
+        <label>
+          Floor
+          <select id="floorFilter">
+            <option value="all">All</option>
+            <option value="ground">Ground</option>
+            <option value="first">First</option>
+          </select>
+        </label>
+        <label>
+          Ward
+          <select id="wardFilter">
+            <option value="all">All</option>
+            <% wardOptions.forEach((ward) => { %>
+              <option value="<%= ward %>"><%= ward %></option>
+            <% }) %>
+          </select>
+        </label>
+        <div class="toggle-group">
+          <button class="btn btn--chip is-active" data-metric="temp" type="button">Temperature</button>
+          <button class="btn btn--chip" data-metric="co2" type="button">CO2</button>
+          <button class="btn btn--chip" data-metric="power" type="button">Power</button>
+        </div>
+      </div>
+      <div class="bind-tools">
+        <button class="btn btn--ghost btn--sm" id="autoBindRooms" type="button">Auto Bind Rooms</button>
+        <span class="bind-tools__meta" id="bindStatus"></span>
+      </div>
+      <div class="floor-grid">
+      <% rooms.forEach(room => { %>
+        <% const roomMetric = roomMetrics(room.id || room.name); %>
+        <a class="room-block room-block--mist" data-room-id="<%= room.id %>" data-floor="<%= room.floor %>" data-ward="<%= room.ward %>" data-temp="<%= roomMetric.temp.toFixed(1) %>" data-co2="<%= roomMetric.co2 %>" data-power="<%= roomMetric.power %>" href="/room?roomId=<%= room.id %>" style="<%= mistStyle(room) %>">
+          <%- include('../partials/roomBadge', { name: room.name, status: room.status, type: room.type }) %>
+          <div class="room-metric" data-room-metric>Temp: <%= roomMetric.temp.toFixed(1) %> C</div>
+        </a>
+        <% }) %>
+      </div>
+      <div class="floor-categories">
+        <span class="pill">ER</span>
+        <span class="pill">Imaging</span>
+        <span class="pill">ICU</span>
+        <span class="pill">OT</span>
+        <span class="pill">Ward</span>
+        <span class="pill">Utility</span>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="card">
+        <h3>Task Guide</h3>
+        <% if(role === 'manager'){ %>
+          <p class="muted">Task 1 — Monitoring</p>
+          <ul class="list">
+            <li>Find a Critical room and open Room Detail.</li>
+            <li>Check CO2 and Temperature.</li>
+          </ul>
+          <div class="task-actions">
+            <a class="btn btn--ghost btn--sm" href="/floor">Go to Floor View</a>
+          </div>
+        <% } else if(role === 'technician'){ %>
+          <p class="muted">Task 2 — Alert Response</p>
+          <ul class="list">
+            <li>Open Alerts and acknowledge CO2 spike.</li>
+            <li>Create/track work order in Maintenance.</li>
+          </ul>
+          <div class="task-actions">
+            <a class="btn btn--ghost btn--sm" href="/alerts">Go to Alerts</a>
+            <a class="btn btn--ghost btn--sm" href="/maintenance">Go to Maintenance</a>
+          </div>
+        <% } else if(role === 'ward'){ %>
+          <p class="muted">Task 3 — Customization</p>
+          <ul class="list">
+            <li>Enable Simplified View.</li>
+            <li>Select Temperature + CO2 and save.</li>
+          </ul>
+          <div class="task-actions">
+            <a class="btn btn--ghost btn--sm" href="/customization">Go to Customization</a>
+          </div>
+        <% } else { %>
+          <p class="muted">Admin — Manage All Tasks</p>
+          <ul class="list">
+            <li>Monitoring: Find critical room and open detail.</li>
+            <li>Alert Response: Acknowledge CO2 spike and track work order.</li>
+            <li>Customization: Enable simplified view with Temp + CO2.</li>
+          </ul>
+          <div class="task-actions">
+            <a class="btn btn--ghost btn--sm" href="/floor">Floor View</a>
+            <a class="btn btn--ghost btn--sm" href="/alerts">Alerts</a>
+            <a class="btn btn--ghost btn--sm" href="/maintenance">Maintenance</a>
+            <a class="btn btn--ghost btn--sm" href="/customization">Customization</a>
+          </div>
+        <% } %>
+      </div>
+      <div class="card kpi-stack">
+        <%- include('../partials/kpiCard', { label: 'Top Alerts', value: '7', trend: 'up', trendText: '+2 today' }) %>
+        <%- include('../partials/kpiCard', { label: 'Highest CO2 Rooms', value: '3', trend: 'down', trendText: '-1 resolved' }) %>
+        <%- include('../partials/kpiCard', { label: 'Energy Peak', value: '312 kW', trend: 'up', trendText: '+8%' }) %>
+      </div>
+
+      <% if(role === 'manager'){ %>
+        <div class="card">
+          <h3>Manager Focus</h3>
+          <ul class="list">
+            <li>OT energy spikes detected at 13:10.</li>
+            <li>ER throughput rising, CO2 nearing threshold.</li>
+            <li>Ward B1 trending above baseline.</li>
+          </ul>
+        </div>
+      <% } %>
+
+      <% if(role === 'technician'){ %>
+        <div class="card">
+          <h3>Action Queue</h3>
+          <ul class="list">
+            <li>Inspect ER ventilation damper (High CO2).</li>
+            <li>Replace filter: Imaging CT room.</li>
+            <li>Reset HVAC in Ward B2.</li>
+          </ul>
+        </div>
+      <% } %>
+
+      <% if(role === 'ward'){ %>
+        <div class="card">
+          <h3>Ward Summary</h3>
+          <div class="pill-row">
+            <span class="pill pill--ok">12 Normal</span>
+            <span class="pill pill--warn">3 Warning</span>
+            <span class="pill pill--alert">1 Critical</span>
+          </div>
+        </div>
+      <% } %>
+    </aside>
+  </div>
+  </div>
+</section>
+
+<script type="module">
+  import * as THREE from '/three/three.module.js';
+  import { GLTFLoader } from '/three/GLTFLoader.js';
+  import { OrbitControls } from '/three/OrbitControls.js';
+
+  const canvas = document.getElementById('threeCanvas');
+  const tooltip = document.getElementById('modelTooltip');
+  const container = canvas ? canvas.parentElement : null;
+  if(container && canvas){
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    camera.position.set(6, 6, 8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio || 1);
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir.position.set(6, 8, 4);
+    dir.castShadow = true;
+    scene.add(dir);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let hoverTarget = null;
+    let meshes = [];
+    let pickables = [];
+
+    const loader = new GLTFLoader();
+    const loadingOverlay = document.getElementById('dashboardModelLoading');
+    const roomList = <%- JSON.stringify(rooms) %>;
+    const roomBindings = <%- JSON.stringify(typeof roomBindings !== 'undefined' ? roomBindings : {}) %>;
+    const roomOrder = <%- JSON.stringify(typeof roomOrder !== 'undefined' ? roomOrder : []) %>;
+    const roomCatalog = roomList.slice();
+    const roomCatalogById = new Map(roomCatalog.map((room) => [room.id.toLowerCase(), room]));
+    roomOrder.forEach((roomId) => {
+      const key = String(roomId).toLowerCase();
+      if(!roomCatalogById.has(key)){
+        const fallbackRoom = { id: roomId, name: roomId, status: 'ok', type: 'Room' };
+        roomCatalogById.set(key, fallbackRoom);
+        roomCatalog.push(fallbackRoom);
+      }
+    });
+    const roomById = new Map(roomCatalog.map((room) => [room.id.toLowerCase(), room]));
+    const roomByName = new Map(roomCatalog.map((room) => [room.name.toLowerCase(), room]));
+    const roomByOriginalRaw = new Map(
+      Object.entries(roomBindings).map(([key, value]) => [key.toLowerCase(), value])
+    );
+    let roomByOriginal = roomByOriginalRaw;
+    let originalByRoomId = new Map();
+    const roomByOrder = new Map();
+    const autoBindButton = document.getElementById('autoBindRooms');
+    const bindStatus = document.getElementById('bindStatus');
+    let modelNameList = [];
+    let candidateNames = [];
+
+    function isGenericName(name){
+      return /(wall|glass|floor|ceiling|roof|slab|paint|sash|concrete|mass|default|grey|white|black|nullmaterial|world|geometry|stairs|stair|runs|railing|railings|handrail|top_rails|nosing|circular|pipe|rectangular)/i.test(name);
+    }
+    loader.load('/3dmodel/hospital.project.glb', (gltf) => {
+      const model = gltf.scene;
+      const modelNames = [];
+      model.traverse((child) => {
+        if(child.name){ modelNames.push(child.name); }
+        if(child.isMesh){
+          child.castShadow = true;
+          child.receiveShadow = true;
+          meshes.push(child);
+        }
+      });
+      scene.add(model);
+      if(modelNames.length){
+        modelNameList = Array.from(new Set(modelNames));
+        console.info('GLB component names:', modelNameList);
+        candidateNames = modelNameList.filter((name) => name && !isGenericName(name));
+        console.info('GLB candidate room nodes:', candidateNames);
+      } else {
+        console.info('GLB component names: none found.');
+      }
+      if(roomByOriginalRaw.size){
+        const filtered = new Map();
+        roomByOriginalRaw.forEach((value, key) => {
+          if(!isGenericName(key)){
+            filtered.set(key, value);
+          }
+        });
+        roomByOriginal = filtered;
+      }
+      originalByRoomId = new Map();
+      roomByOriginal.forEach((value, key) => {
+        originalByRoomId.set(String(value).toLowerCase(), key);
+      });
+      if(!roomByOriginal.size && roomOrder.length && candidateNames.length){
+        const count = Math.min(roomOrder.length, candidateNames.length);
+        for(let i = 0; i < count; i += 1){
+          roomByOrder.set(candidateNames[i].toLowerCase(), roomOrder[i]);
+        }
+      }
+
+      pickables = [];
+      model.traverse((child) => {
+        const name = (child.name || '').toLowerCase().trim();
+        const boundRoomId = roomByOriginal.get(name) || roomByOrder.get(name);
+        const roomMatch = boundRoomId
+          ? roomById.get(boundRoomId.toLowerCase())
+          : (roomById.get(name) || roomByName.get(name));
+        if(roomMatch){
+          child.userData.roomId = roomMatch.id;
+          child.userData.roomName = roomMatch.name;
+          child.userData.roomStatus = roomMatch.status;
+          pickables.push(child);
+        }
+      });
+      if(!pickables.length){
+        pickables = meshes.slice();
+      }
+      meshes.forEach((mesh) => {
+        let cursor = mesh;
+        while(cursor){
+          if(cursor.userData?.roomId){
+            mesh.userData.roomId = cursor.userData.roomId;
+            mesh.userData.roomName = cursor.userData.roomName;
+            mesh.userData.roomStatus = cursor.userData.roomStatus;
+            const metrics = roomMetrics(cursor.userData.roomName || mesh.name);
+            mesh.userData.metrics = metrics;
+            applyRoomTint(mesh, metrics);
+            break;
+          }
+          cursor = cursor.parent;
+        }
+      });
+      if(pickables.length && pickables !== meshes){
+        console.info('GLB room-bound nodes:', pickables.map((node) => node.name).filter(Boolean));
+      }
+      if(loadingOverlay){ loadingOverlay.style.display = 'none'; }
+    });
+
+    function sizeRenderer(){
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(1, rect.width);
+      const height = Math.max(1, rect.height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    }
+
+    function hashCode(str){
+      let h = 0;
+      for(let i=0;i<str.length;i++){
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function roomMetrics(name){
+      const seed = hashCode(name || 'room');
+      const tempValue = 20 + (seed % 12) + (seed % 9) / 10;
+      const co2Value = 420 + (seed % 700);
+      const power = 6 + (seed % 20);
+      return { temp: tempValue.toFixed(1), co2: co2Value, power, tempValue, co2Value };
+    }
+
+    function applyRoomTint(mesh, metrics){
+      if(!mesh?.material) return;
+      const tempTone = metrics.tempValue > 26 ? 0xef4444 : metrics.tempValue > 24 ? 0xf59e0b : 0x3b82f6;
+      const co2Tone = metrics.co2Value > 900 ? 0xef4444 : metrics.co2Value > 800 ? 0xf59e0b : 0x10b981;
+      const tempColor = new THREE.Color(tempTone);
+      const co2Color = new THREE.Color(co2Tone);
+      const mix = tempColor.lerp(co2Color, 0.45);
+      if(Array.isArray(mesh.material)){
+        mesh.material.forEach((mat) => {
+          if(mat?.color){
+            mat.color = mat.color.clone().lerp(mix, 0.35);
+            mat.needsUpdate = true;
+          }
+        });
+      } else if(mesh.material.color){
+        mesh.material.color = mesh.material.color.clone().lerp(mix, 0.35);
+        mesh.material.needsUpdate = true;
+      }
+    }
+
+    function resolveRoomTarget(target){
+      let cursor = target;
+      while(cursor){
+        if(cursor.userData?.roomId) return cursor;
+        const name = (cursor.name || '').toLowerCase().trim();
+        const boundRoomId = roomByOriginal.get(name) || roomByOrder.get(name);
+        const roomMatch = boundRoomId
+          ? roomById.get(boundRoomId.toLowerCase())
+          : (roomById.get(name) || roomByName.get(name));
+        if(roomMatch){
+          cursor.userData.roomId = roomMatch.id;
+          cursor.userData.roomName = roomMatch.name;
+          cursor.userData.roomStatus = roomMatch.status;
+          return cursor;
+        }
+        cursor = cursor.parent;
+      }
+      return target;
+    }
+
+    function showTooltip(event, target){
+      if(!tooltip) return;
+      const name = target?.userData?.roomName || target?.name || 'Room';
+      const metrics = roomMetrics(name);
+      tooltip.innerHTML = `
+        <div class="model-tooltip__title">${name}</div>
+        <div class="model-tooltip__meta">Temp: ${metrics.temp} C</div>
+        <div class="model-tooltip__meta">CO2: ${metrics.co2} ppm</div>
+        <div class="model-tooltip__meta">Power: ${metrics.power} kW</div>
+      `;
+      tooltip.style.display = 'block';
+      tooltip.style.left = `${event.offsetX + 12}px`;
+      tooltip.style.top = `${event.offsetY + 12}px`;
+    }
+
+    function hideTooltip(){
+      if(!tooltip) return;
+      tooltip.style.display = 'none';
+    }
+
+    function onPointerMove(event){
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(pickables, true);
+      if(intersects.length){
+        const next = resolveRoomTarget(intersects[0].object);
+        hoverTarget = next;
+        showTooltip(event, next);
+      } else {
+        hoverTarget = null;
+        hideTooltip();
+      }
+    }
+
+    function showTooltipAtCenter(target){
+      if(!tooltip || !container) return;
+      const rect = container.getBoundingClientRect();
+      const name = target?.userData?.roomName || target?.name || 'Room';
+      const metrics = roomMetrics(name);
+      tooltip.innerHTML = `
+        <div class="model-tooltip__title">${name}</div>
+        <div class="model-tooltip__meta">Temp: ${metrics.temp} C</div>
+        <div class="model-tooltip__meta">CO2: ${metrics.co2} ppm</div>
+        <div class="model-tooltip__meta">Power: ${metrics.power} kW</div>
+      `;
+      tooltip.style.display = 'block';
+      tooltip.style.left = `${rect.width * 0.6}px`;
+      tooltip.style.top = `${rect.height * 0.35}px`;
+    }
+
+    function focusRoomById(roomId){
+      if(!roomId) return;
+      const roomKey = roomId.toLowerCase();
+      let target = meshes.find((mesh) => mesh.userData?.roomId?.toLowerCase() === roomKey);
+      if(!target && originalByRoomId.has(roomKey)){
+        const originalName = originalByRoomId.get(roomKey);
+        target = meshes.find((mesh) => (mesh.name || '').toLowerCase().trim() === originalName);
+      }
+      if(!target) return;
+      const box = new THREE.Box3().setFromObject(target);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const distance = maxDim ? Math.max(2, maxDim * 2.2) : 2.5;
+      const direction = new THREE.Vector3().subVectors(camera.position, controls.target);
+      if(direction.lengthSq() === 0){
+        direction.set(1, 1, 1);
+      }
+      direction.normalize().multiplyScalar(distance);
+      camera.position.copy(center.clone().add(direction));
+      controls.target.copy(center);
+      controls.update();
+      showTooltipAtCenter(target);
+    }
+
+    let pointerDown = null;
+    let isDragging = false;
+    const dragThreshold = 4;
+
+    canvas.addEventListener('mousemove', onPointerMove);
+    canvas.addEventListener('mouseleave', hideTooltip);
+    canvas.addEventListener('pointerdown', (event) => {
+      pointerDown = { x: event.clientX, y: event.clientY };
+      isDragging = false;
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if(!pointerDown) return;
+      const dx = event.clientX - pointerDown.x;
+      const dy = event.clientY - pointerDown.y;
+      if(Math.hypot(dx, dy) > dragThreshold){
+        isDragging = true;
+      }
+    });
+    canvas.addEventListener('pointerup', () => {
+      pointerDown = null;
+    });
+    canvas.addEventListener('click', () => {
+      if(isDragging || !hoverTarget) return;
+      const roomId = resolveRoomTarget(hoverTarget).userData?.roomId;
+      if(roomId){
+        window.location.href = `/room?roomId=${encodeURIComponent(roomId)}`;
+      }
+    });
+
+    document.querySelectorAll('.room-block--mist').forEach((card) => {
+      card.addEventListener('click', (event) => {
+        event.preventDefault();
+        const roomId = card.getAttribute('data-room-id');
+        focusRoomById(roomId);
+      });
+      card.addEventListener('dblclick', (event) => {
+        event.preventDefault();
+        const roomId = card.getAttribute('data-room-id');
+        if(roomId){
+          window.location.href = `/room?roomId=${encodeURIComponent(roomId)}`;
+        }
+      });
+    });
+
+    if(autoBindButton){
+      autoBindButton.addEventListener('click', async () => {
+        if(!roomOrder.length){
+          if(bindStatus) bindStatus.textContent = 'Room order list is empty.';
+          return;
+        }
+        if(!candidateNames.length){
+          if(bindStatus) bindStatus.textContent = 'Model names not loaded yet.';
+          return;
+        }
+        const count = Math.min(roomOrder.length, candidateNames.length);
+        const bindings = {};
+        for(let i = 0; i < count; i += 1){
+          bindings[candidateNames[i]] = roomOrder[i];
+        }
+        try{
+          const response = await fetch('/api/room-bindings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bindings })
+          });
+          const result = await response.json();
+          if(result.ok){
+            if(bindStatus) bindStatus.textContent = `Saved ${result.count} bindings. Reload to apply.`;
+          } else {
+            if(bindStatus) bindStatus.textContent = result.error || 'Failed to save bindings.';
+          }
+        } catch (error){
+          if(bindStatus) bindStatus.textContent = 'Failed to save bindings.';
+        }
+      });
+    }
+
+    const floorFilter = document.getElementById('floorFilter');
+    const wardFilter = document.getElementById('wardFilter');
+    const openFloorView = document.getElementById('openFloorView');
+    function applyRoomFilters(){
+      const floorValue = floorFilter ? floorFilter.value : 'all';
+      const wardValue = wardFilter ? wardFilter.value : 'all';
+      document.querySelectorAll('.room-block--mist').forEach((card) => {
+        const floor = card.getAttribute('data-floor');
+        const ward = card.getAttribute('data-ward');
+        const floorOk = floorValue === 'all' || floor === floorValue;
+        const wardOk = wardValue === 'all' || ward === wardValue;
+        card.classList.toggle('is-hidden', !(floorOk && wardOk));
+      });
+    }
+    if(floorFilter){ floorFilter.addEventListener('change', applyRoomFilters); }
+    if(wardFilter){ wardFilter.addEventListener('change', applyRoomFilters); }
+
+    function syncFloorLink(){
+      if(!openFloorView || !floorFilter) return;
+      const floorValue = floorFilter.value || 'all';
+      openFloorView.href = `/floor?floor=${encodeURIComponent(floorValue)}`;
+    }
+    if(floorFilter){
+      floorFilter.addEventListener('change', syncFloorLink);
+      syncFloorLink();
+    }
+
+    const metricToggles = document.querySelectorAll('.toggle-group [data-metric]');
+    let currentMetric = 'temp';
+    function updateRoomMetricDisplay(metric){
+      document.querySelectorAll('[data-room-metric]').forEach((label) => {
+        const card = label.closest('.room-block');
+        if(!card) return;
+        if(metric === 'co2'){
+          label.textContent = `CO2: ${card.dataset.co2} ppm`;
+        } else if(metric === 'power'){
+          label.textContent = `Power: ${card.dataset.power} kW`;
+        } else {
+          label.textContent = `Temp: ${card.dataset.temp} C`;
+        }
+      });
+    }
+    metricToggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        metricToggles.forEach((item) => item.classList.toggle('is-active', item === btn));
+        currentMetric = btn.dataset.metric || 'temp';
+        updateRoomMetricDisplay(currentMetric);
+        refreshRoomCards();
+      });
+    });
+
+    function computeDynamicMetrics(seed){
+      const base = hashCode(seed || 'room');
+      const now = Date.now() / 1000;
+      const temp = 20 + (base % 10) + Math.sin(now / 18 + (base % 5)) * 2;
+      const co2 = 450 + (base % 500) + Math.sin(now / 22 + (base % 7)) * 120;
+      const power = 5 + (base % 18) + Math.cos(now / 16 + (base % 3)) * 3;
+      return {
+        temp: Math.max(18, Math.min(30, temp)),
+        co2: Math.max(380, Math.min(1100, co2)),
+        power: Math.max(2, Math.min(35, power))
+      };
+    }
+
+    function statusFromMetrics(metrics, metricKey){
+      if(metricKey === 'co2'){
+        if(metrics.co2 > 900) return 'alert';
+        if(metrics.co2 > 800) return 'warn';
+        return 'ok';
+      }
+      if(metricKey === 'power'){
+        if(metrics.power > 26) return 'alert';
+        if(metrics.power > 18) return 'warn';
+        return 'ok';
+      }
+      if(metrics.temp > 26) return 'alert';
+      if(metrics.temp > 24) return 'warn';
+      return 'ok';
+    }
+
+    function mistStyleForMetrics(metrics){
+      const tempTone = metrics.temp > 26
+        ? 'rgba(239,68,68,0.18)'
+        : metrics.temp > 24
+          ? 'rgba(245,158,11,0.16)'
+          : 'rgba(59,130,246,0.16)';
+      const co2Tone = metrics.co2 > 900
+        ? 'rgba(239,68,68,0.14)'
+        : metrics.co2 > 800
+          ? 'rgba(245,158,11,0.14)'
+          : 'rgba(16,185,129,0.14)';
+      return `radial-gradient(circle at top left, ${tempTone}, transparent 55%), radial-gradient(circle at bottom right, ${co2Tone}, transparent 60%)`;
+    }
+
+    function refreshRoomCards(){
+      document.querySelectorAll('.room-block--mist').forEach((card) => {
+        const roomId = card.getAttribute('data-room-id') || '';
+        const metrics = computeDynamicMetrics(roomId);
+        card.dataset.temp = metrics.temp.toFixed(1);
+        card.dataset.co2 = Math.round(metrics.co2);
+        card.dataset.power = metrics.power.toFixed(1);
+        card.style.background = mistStyleForMetrics(metrics);
+
+        const status = statusFromMetrics(metrics, currentMetric);
+        card.classList.remove('room-block--ok', 'room-block--warn', 'room-block--alert');
+        card.classList.add(`room-block--${status}`);
+
+        const badge = card.querySelector('.room-badge');
+        if(badge){
+          badge.classList.remove('room-badge--ok', 'room-badge--warn', 'room-badge--alert');
+          badge.classList.add(`room-badge--${status}`);
+        }
+      });
+      updateRoomMetricDisplay(currentMetric);
+    }
+
+    refreshRoomCards();
+    setInterval(refreshRoomCards, 5000);
+
+    function animate(){
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    sizeRenderer();
+    animate();
+    window.addEventListener('resize', sizeRenderer);
+  }
+
+  const roleForm = document.getElementById('roleSwitchForm');
+  if(roleForm){
+    roleForm.addEventListener('submit', () => {
+      const select = roleForm.querySelector('select[name="role"]');
+      if(select){
+        document.cookie = `role=${encodeURIComponent(select.value)}; path=/; max-age=604800`;
+      }
+    });
+  }
+</script>

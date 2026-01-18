@@ -1,0 +1,129 @@
+<% 
+  const enc = encodeURIComponent;
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const safeGroups = Array.isArray(groups) ? groups : [];
+  const currentPage = page || 1;
+  const totalPages = Math.max(1, Math.ceil((total || 0) / (pageSize || 10)));
+  const buildLink = (base, extra) => (queryBuilder ? queryBuilder(base, extra) : base);
+  const pageError = typeof error !== 'undefined' ? error : '';
+  function initials(name){
+    if(!name) return 'NA';
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    return parts.map(p => p[0]).join('').slice(0,2).toUpperCase();
+  }
+%>
+
+<div class="personnel-page">
+  <div class="personnel-title"><%= title %> Management</div>
+
+  <div class="personnel-body">
+    <aside class="personnel-side card">
+      <div class="personnel-side__toolbar">
+        <button class="icon-btn" title="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button class="btn btn--primary">Create Group</button>
+      </div>
+
+      <div class="personnel-side__meta">Total groups: <%= safeGroups.length + 1 %></div>
+
+      <div class="personnel-groups">
+        <a class="personnel-group <%= !group ? 'is-active' : '' %>" href="<%= buildLink('/personnel/' + pageKey, { group: '' , page: 1 }) %>">
+          <div class="personnel-group__title">All <%= title %></div>
+          <div class="personnel-group__count"><%= total %></div>
+        </a>
+        <% safeGroups.forEach(g => { %>
+          <a class="personnel-group <%= group === g.group_name ? 'is-active' : '' %>" href="<%= buildLink('/personnel/' + pageKey, { group: g.group_name, page: 1 }) %>">
+            <div class="personnel-group__title"><%= g.group_name %></div>
+            <div class="personnel-group__count"><%= g.total %></div>
+          </a>
+        <% }) %>
+      </div>
+    </aside>
+
+    <section class="personnel-main card">
+      <form class="personnel-toolbar" method="get" action="<%= '/personnel/' + pageKey %>">
+        <div class="personnel-toolbar__left">
+          <div class="search search--compact">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input name="q" placeholder="Search name / ID" value="<%= q || '' %>" />
+          </div>
+          <input type="hidden" name="group" value="<%= group || '' %>" />
+          <input type="hidden" name="page" value="1" />
+          <input type="hidden" name="pageSize" value="<%= pageSize || 10 %>" />
+          <button class="icon-btn" type="submit" title="Search">
+            <i class="fa-solid fa-sliders"></i>
+          </button>
+        </div>
+        <div class="personnel-toolbar__right">
+          <button class="btn" type="button">QR Add</button>
+          <button class="btn" type="button">Batch Import/Export</button>
+          <button class="btn btn--primary" type="button">Add <%= title %></button>
+        </div>
+      </form>
+
+      <div class="table-wrap table-wrap--soft">
+        <table class="table table--members">
+          <thead>
+            <tr>
+              <th style="width:36px;"><input type="checkbox"/></th>
+              <th style="width:56px;">No.</th>
+              <th style="width:80px;">Photo</th>
+              <th>Name</th>
+              <th>Group</th>
+              <th>Code</th>
+              <th style="width:80px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if(pageError){ %>
+              <tr>
+                <td colspan="7"><%= pageError %></td>
+              </tr>
+            <% } else if(!safeRows.length){ %>
+              <tr>
+                <td colspan="7">No records found.</td>
+              </tr>
+            <% } else { %>
+              <% safeRows.forEach((row, idx)=>{ 
+                   const avatarUrl = row.show_avatar || row.avatar || '';
+              %>
+                <tr>
+                  <td><input type="checkbox"/></td>
+                  <td><%= (currentPage - 1) * (pageSize || 10) + idx + 1 %></td>
+                  <td>
+                    <% if(avatarUrl){ %>
+                      <img class="personnel-photo" src="<%= avatarUrl %>" alt="<%= row.name %>"/>
+                    <% } else { %>
+                      <div class="personnel-avatar"><%= initials(row.name) %></div>
+                    <% } %>
+                  </td>
+                  <td><%= row.name || '-' %></td>
+                  <td><%= row.group_name || '-' %></td>
+                  <td><%= row.code || '-' %></td>
+                  <td><a class="link">Details</a></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager pager--right">
+        <div class="pager__hint">Total <%= total || 0 %></div>
+        <div class="pager__ctrl">
+          <a class="btn btn--sm" href="<%= buildLink('/personnel/' + pageKey, { page: Math.max(1, currentPage - 1) }) %>"><i class="fa-solid fa-angle-left"></i></a>
+          <% for(let i = 1; i <= Math.min(totalPages, 5); i++){ %>
+            <a class="btn btn--sm <%= i === currentPage ? 'is-active' : '' %>" href="<%= buildLink('/personnel/' + pageKey, { page: i }) %>"><%= i %></a>
+          <% } %>
+          <a class="btn btn--sm" href="<%= buildLink('/personnel/' + pageKey, { page: Math.min(totalPages, currentPage + 1) }) %>"><i class="fa-solid fa-angle-right"></i></a>
+        </div>
+        <div class="pager__size">
+          <a class="btn btn--sm" href="<%= buildLink('/personnel/' + pageKey, { pageSize: 10, page: 1 }) %>">10 / page</a>
+          <a class="btn btn--sm" href="<%= buildLink('/personnel/' + pageKey, { pageSize: 20, page: 1 }) %>">20 / page</a>
+          <a class="btn btn--sm" href="<%= buildLink('/personnel/' + pageKey, { pageSize: 50, page: 1 }) %>">50 / page</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

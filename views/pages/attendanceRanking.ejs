@@ -1,0 +1,39 @@
+<div class="card card--wide">
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn"><i class="fa-solid fa-filter"></i> Filter by Date</button>
+      <button class="btn"><i class="fa-solid fa-eye"></i> View Overall Ranking</button>
+    </div>
+    <div class="toolbar__right">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by member / group" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Member</th>
+          <th>Group</th>
+          <th>Full Attendance Rate</th>
+          <th>Avg. Work Hours</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for(let i=1;i<=10;i++){ %>
+          <tr>
+            <td><%= i %></td>
+            <td>Member <%= i %></td>
+            <td>Group A</td>
+            <td><%= (100 - i) %>%</td>
+            <td><%= (8 - i*0.1).toFixed(1) %> h</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

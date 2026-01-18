@@ -1,0 +1,35 @@
+<div class="card card--wide">
+  <div class="toolbar">
+    <div class="toolbar__right">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by device / alert type / date" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Alert Type</th>
+          <th>Level</th>
+          <th>Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for(let i=1;i<=8;i++){ %>
+          <tr>
+            <td>DEV-10<%= i %></td>
+            <td>Offline</td>
+            <td><span class="pill pill--warn">Warning</span></td>
+            <td>--</td>
+            <td>Open</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

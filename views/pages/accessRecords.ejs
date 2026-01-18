@@ -1,0 +1,46 @@
+<div class="card card--wide">
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn"><i class="fa-solid fa-file-export"></i> Export</button>
+    </div>
+    <div class="toolbar__right">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by identity / status / device" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Snapshot</th>
+          <th>Register Photo</th>
+          <th>Name</th>
+          <th>Identity</th>
+          <th>Device</th>
+          <th>Location</th>
+          <th>Verify Method</th>
+          <th>Status</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for(let i=1;i<=8;i++){ %>
+          <tr>
+            <td><div class="avatar"></div></td>
+            <td><div class="avatar avatar--light"></div></td>
+            <td>--</td>
+            <td>Member</td>
+            <td>Device <%= i %></td>
+            <td>--</td>
+            <td>Face</td>
+            <td><span class="pill">Passed</span></td>
+            <td>--</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

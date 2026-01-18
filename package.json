@@ -1,0 +1,20 @@
+{
+  "name": "dumu-ui-node",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-ejs-layouts": "^2.5.1",
+    "mysql2": "^3.11.0",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}

@@ -1,0 +1,47 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Alerts</h1>
+      <p>Active alerts across wards and systems.</p>
+    </div>
+    <div class="status-legend">
+      <span><span class="status-dot status-dot--ok"></span>Normal</span>
+      <span><span class="status-dot status-dot--warn"></span>Warning</span>
+      <span><span class="status-dot status-dot--alert"></span>Critical</span>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label>
+      Severity
+      <select>
+        <option>All</option>
+        <option>Critical</option>
+        <option>Warning</option>
+      </select>
+    </label>
+    <label>
+      Ward
+      <select>
+        <option>All</option>
+        <option>ER</option>
+        <option>ICU</option>
+        <option>Ward B</option>
+      </select>
+    </label>
+    <label>
+      Status
+      <select>
+        <option>New</option>
+        <option>Acknowledged</option>
+        <option>Resolved</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="alert-grid">
+    <%- include('../partials/alertCard', { severity: 'alert', location: 'ER Triage', title: 'CO2 spike detected', description: 'CO2 levels exceeded 950 ppm for 8 minutes.', action: 'Increase ventilation and verify dampers.', ackHref: '/maintenance?source=alerts&workOrder=WO-1201', trend: 'up', trendLabel: 'Rising' }) %>
+    <%- include('../partials/alertCard', { severity: 'warn', location: 'Ward B2', title: 'Temperature drift', description: 'Room temperature above target by 2.4 C.', action: 'Inspect HVAC zone B2.' }) %>
+    <%- include('../partials/alertCard', { severity: 'warn', location: 'CT Imaging', title: 'Power surge', description: 'Short surge detected during scan cycle.', action: 'Review equipment logs.' }) %>
+  </div>
+</section>

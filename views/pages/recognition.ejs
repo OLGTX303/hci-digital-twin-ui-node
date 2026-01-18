@@ -1,0 +1,42 @@
+<div class="card card--wide">
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn"><i class="fa-solid fa-file-export"></i> Batch Export</button>
+    </div>
+    <div class="toolbar__right">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by identity / status / date" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Snapshot</th>
+          <th>Name</th>
+          <th>Identity</th>
+          <th>Device</th>
+          <th>Access Status</th>
+          <th>Time</th>
+          <th style="width:120px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for(let i=1;i<=8;i++){ %>
+          <tr>
+            <td><div class="avatar"></div></td>
+            <td>--</td>
+            <td>Stranger</td>
+            <td>Device <%= i %></td>
+            <td><span class="pill">Passed</span></td>
+            <td>--</td>
+            <td><a class="link">Register</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,81 @@
+<aside class="sidebar">
+  <div class="sidebar__brand">
+    <div class="brand__logo"><img src="/images/icon.png" alt="Energy Spirity"/></div>
+    <div class="brand__text">
+      <div class="brand__name">enegy spirity</div>
+      <div class="brand__sub">Energy Ops</div>
+    </div>
+  </div>
+
+  <div class="sidebar__mode-toggle">
+    <label class="mode-toggle__label">
+      <span>Energy</span>
+      <input
+        class="mode-toggle__input"
+        type="checkbox"
+        <%= mode === 'access' ? 'checked' : '' %>
+        <%= role !== 'admin' ? 'disabled' : '' %>
+        onchange="window.location.href=this.checked ? '/access/dashboard?mode=access' : '/?mode=energy'"
+        aria-label="Toggle Access Control mode"
+      />
+      <span class="mode-toggle__slider"></span>
+      <span>Access</span>
+    </label>
+    <% if(role !== 'admin'){ %>
+      <div class="mode-toggle__hint">Admin only</div>
+    <% } %>
+  </div>
+
+  <%
+    const isManager = role === 'manager';
+    const isTechnician = role === 'technician';
+    const isWard = role === 'ward';
+    const isAdmin = role === 'admin';
+  %>
+  <nav class="sidebar__nav">
+    <a class="nav-link <%= activePath === '/' ? 'is-active' : '' %>" href="/">
+      <i class="fa-solid fa-gauge"></i><span>Dashboard</span>
+    </a>
+    <% if(isAdmin || isManager){ %>
+      <a class="nav-link <%= activePath === '/floor' ? 'is-active' : '' %>" href="/floor">
+        <i class="fa-solid fa-layer-group"></i><span>Floor View</span>
+      </a>
+      <a class="nav-link <%= activePath === '/room' ? 'is-active' : '' %>" href="/room">
+        <i class="fa-solid fa-door-open"></i><span>Room Detail</span>
+      </a>
+    <% } %>
+    <% if(isAdmin || isTechnician){ %>
+      <a class="nav-link <%= activePath === '/alerts' ? 'is-active' : '' %>" href="/alerts">
+        <i class="fa-solid fa-triangle-exclamation"></i><span>Alerts</span>
+      </a>
+      <a class="nav-link <%= activePath === '/maintenance' ? 'is-active' : '' %>" href="/maintenance">
+        <i class="fa-solid fa-screwdriver-wrench"></i><span>Maintenance</span>
+      </a>
+    <% } %>
+    <% if(isAdmin || isWard){ %>
+      <a class="nav-link <%= activePath === '/customization' ? 'is-active' : '' %>" href="/customization">
+        <i class="fa-solid fa-sliders"></i><span>Customization</span>
+      </a>
+    <% } %>
+    <% if(isAdmin){ %>
+      <a class="nav-link <%= activePath === '/analytics' ? 'is-active' : '' %>" href="/analytics">
+        <i class="fa-solid fa-chart-line"></i><span>Analytics</span>
+      </a>
+      <a class="nav-link <%= activePath === '/simulation' ? 'is-active' : '' %>" href="/simulation">
+        <i class="fa-solid fa-sliders"></i><span>Simulation</span>
+      </a>
+      <a class="nav-link <%= activePath === '/equipment' ? 'is-active' : '' %>" href="/equipment">
+        <i class="fa-solid fa-microchip"></i><span>Equipment</span>
+      </a>
+      <a class="nav-link <%= activePath === '/reports' ? 'is-active' : '' %>" href="/reports">
+        <i class="fa-solid fa-file-lines"></i><span>Reports</span>
+      </a>
+      <a class="nav-link <%= activePath === '/settings' ? 'is-active' : '' %>" href="/settings">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+      </a>
+      <a class="nav-link <%= activePath === '/map-editor' ? 'is-active' : '' %>" href="/map-editor">
+        <i class="fa-solid fa-map"></i><span>Map Editor</span>
+      </a>
+    <% } %>
+  </nav>
+</aside>

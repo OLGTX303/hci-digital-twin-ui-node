@@ -1,0 +1,68 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Settings</h1>
+      <p>Notification thresholds and preferences.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__header">Alert Routing</div>
+    <div class="form-grid">
+      <label>
+        CO2 Threshold
+        <input type="number" value="900" />
+      </label>
+      <label>
+        Temperature Threshold
+        <input type="number" value="27" />
+      </label>
+      <label>
+        Escalation Window (min)
+        <input type="number" value="10" />
+      </label>
+    </div>
+  </div>
+
+  <% if(role === 'manager'){ %>
+    <div class="card">
+      <div class="card__header">Manager Preferences</div>
+      <div class="form-grid">
+        <label>
+          Energy Forecast Alerts
+          <select><option>Enabled</option><option>Disabled</option></select>
+        </label>
+        <label>
+          Monthly Summary Email
+          <select><option>Enabled</option><option>Disabled</option></select>
+        </label>
+      </div>
+    </div>
+  <% } %>
+
+  <% if(role === 'technician'){ %>
+    <div class="card">
+      <div class="card__header">Technician Preferences</div>
+      <div class="form-grid">
+        <label>
+          Work Order Notifications
+          <select><option>Enabled</option><option>Disabled</option></select>
+        </label>
+      </div>
+    </div>
+  <% } %>
+
+  <% if(role === 'ward'){ %>
+    <div class="card">
+      <div class="card__header">Ward Manager Preferences</div>
+      <div class="form-grid">
+        <label>
+          Simplified View
+          <select><option>Enabled</option><option>Disabled</option></select>
+        </label>
+      </div>
+    </div>
+  <% } %>
+
+  <button class="btn btn--primary">Save Preferences</button>
+</section>

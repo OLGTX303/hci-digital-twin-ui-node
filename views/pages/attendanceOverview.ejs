@@ -1,0 +1,38 @@
+<div class="grid grid--3">
+  <div class="card">
+    <div class="card__title">Normal</div>
+    <div class="card__metric">--</div>
+  </div>
+  <div class="card">
+    <div class="card__title">Late</div>
+    <div class="card__metric">--</div>
+  </div>
+  <div class="card">
+    <div class="card__title">Absent</div>
+    <div class="card__metric">--</div>
+  </div>
+</div>
+
+<div class="card card--wide">
+  <div class="card__title">Attendance Trend</div>
+  <div class="card__body">
+    <canvas id="attChart" height="100"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('attChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri'],
+      datasets: [
+        { label: 'Normal', data: [30, 32, 28, 35, 33] },
+        { label: 'Late', data: [2, 1, 3, 1, 2] },
+        { label: 'Absent', data: [1, 0, 2, 0, 1] }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>

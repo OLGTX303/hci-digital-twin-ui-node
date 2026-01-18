@@ -1,0 +1,26 @@
+<div class="alert-card alert-card--<%= severity %>">
+  <div class="alert-card__header">
+    <span class="pill pill--<%= severity %>"><%= severity.toUpperCase() %></span>
+    <span class="alert-card__location"><%= location %></span>
+    <% if (typeof trend !== 'undefined' && trend) { %>
+      <span class="alert-card__trend alert-card__trend--<%= trend %>">
+        <i class="fa-solid fa-arrow-trend-<%= trend === 'up' ? 'up' : 'down' %>"></i>
+        <span><%= typeof trendLabel !== 'undefined' && trendLabel ? trendLabel : 'Trending' %></span>
+      </span>
+    <% } %>
+  </div>
+  <div class="alert-card__body">
+    <div class="alert-card__title"><%= title %></div>
+    <div class="alert-card__desc"><%= description %></div>
+    <div class="alert-card__action">Recommended: <strong><%= action %></strong></div>
+  </div>
+  <div class="alert-card__actions">
+    <% if (typeof ackHref !== 'undefined' && ackHref) { %>
+      <a class="btn btn--ghost" href="<%= ackHref %>"><%= typeof ackLabel !== 'undefined' && ackLabel ? ackLabel : 'Acknowledge' %></a>
+    <% } else { %>
+      <button class="btn btn--ghost">Acknowledge</button>
+    <% } %>
+    <button class="btn btn--warn">Escalate</button>
+    <button class="btn btn--primary">Resolve</button>
+  </div>
+</div>

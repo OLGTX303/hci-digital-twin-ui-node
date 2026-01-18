@@ -1,0 +1,117 @@
+<%
+  const reportRoomOrder = typeof roomOrder !== 'undefined' && roomOrder.length
+    ? roomOrder
+    : (typeof roomBindings !== 'undefined' ? Object.values(roomBindings) : []);
+  function reportWardFromId(roomId){
+    const id = String(roomId || '');
+    if(id.includes('ER')) return 'ER';
+    if(id.includes('ICU')) return 'ICU';
+    if(id.includes('OT')) return 'OT';
+    if(id.includes('WARD')) return 'Ward';
+    if(id.includes('IMG') || id.includes('XRAY') || id.includes('CT') || id.includes('US')) return 'Imaging';
+    if(id.includes('STAFF') || id.includes('CALL')) return 'Staff';
+    if(id.includes('CLEAN') || id.includes('DIRTY')) return 'Utility';
+    if(id.includes('SERV') || id.includes('WASTE')) return 'Service';
+    if(id.includes('PACU') || id.includes('POSTOP')) return 'PACU';
+    if(id.includes('CONS') || id.includes('ADMIN')) return 'Admin';
+    if(id.includes('REG') || id.includes('WAIT') || id.includes('LOBBY')) return 'Public';
+    if(id.includes('EQUIP')) return 'Equip';
+    return 'Room';
+  }
+  const reportWardOptions = [];
+  reportRoomOrder.forEach((roomId) => {
+    const ward = reportWardFromId(roomId);
+    if(ward && !reportWardOptions.includes(ward)) reportWardOptions.push(ward);
+  });
+%>
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Reports</h1>
+      <p>Generate and download compliance reports.</p>
+    </div>
+    <div class="report-time" id="reportTime">--</div>
+  </div>
+
+  <div class="card">
+    <div class="card__header">Report Generator</div>
+    <form class="form-grid">
+      <label>
+        Start Date
+        <input type="date" id="reportStartDate" />
+      </label>
+      <label>
+        End Date
+        <input type="date" id="reportEndDate" />
+      </label>
+      <label>
+        Ward
+        <select id="reportWard">
+          <option value="all">All</option>
+          <% reportWardOptions.forEach((ward) => { %>
+            <option value="<%= ward %>"><%= ward %></option>
+          <% }) %>
+        </select>
+      </label>
+      <button class="btn btn--primary" type="button">Generate</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card__header">Generated Reports</div>
+    <ul class="list" id="reportList">
+      <li><span class="report-title" data-report="Energy Summary">Energy Summary</span> <button class="btn btn--ghost">Download</button></li>
+      <li><span class="report-title" data-report="CO2 Compliance">CO2 Compliance</span> <button class="btn btn--ghost">Download</button></li>
+      <li><span class="report-title" data-report="Equipment Utilization">Equipment Utilization</span> <button class="btn btn--ghost">Download</button></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (function(){
+    const el = document.getElementById('reportTime');
+    if(!el) return;
+    const startInput = document.getElementById('reportStartDate');
+    const endInput = document.getElementById('reportEndDate');
+    const reportTitles = document.querySelectorAll('.report-title');
+    function formatNow(){
+      const now = new Date();
+      const pad = (value) => String(value).padStart(2, '0');
+      const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      return `${date} ${time}`;
+    }
+    function setDefaultRange(){
+      const start = document.getElementById('reportStartDate');
+      const end = document.getElementById('reportEndDate');
+      if(!start || !end) return;
+      const now = new Date();
+      const pad = (value) => String(value).padStart(2, '0');
+      const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      start.value = start.value || today;
+      end.value = end.value || today;
+    }
+    function formatRangeLabel(startValue, endValue){
+      if(!startValue && !endValue) return 'All time';
+      if(startValue && !endValue) return `From ${startValue}`;
+      if(!startValue && endValue) return `Up to ${endValue}`;
+      return `${startValue} to ${endValue}`;
+    }
+    function updateReportTitles(){
+      const rangeLabel = formatRangeLabel(startInput?.value || '', endInput?.value || '');
+      reportTitles.forEach((item) => {
+        const base = item.getAttribute('data-report') || item.textContent;
+        item.textContent = `${base} - ${rangeLabel}`;
+      });
+    }
+    function tick(){
+      el.textContent = formatNow();
+    }
+    tick();
+    setDefaultRange();
+    updateReportTitles();
+    if(startInput){ startInput.addEventListener('change', updateReportTitles); }
+    if(endInput){ endInput.addEventListener('change', updateReportTitles); }
+    setInterval(tick, 1000);
+  })();
+</script>

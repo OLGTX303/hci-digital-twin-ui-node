@@ -1,0 +1,8 @@
+<div class="kpi-card">
+  <div class="kpi-card__label"><%= label %></div>
+  <div class="kpi-card__value"><%= value %></div>
+  <div class="kpi-card__trend <%= trend === 'up' ? 'is-up' : 'is-down' %>">
+    <i class="fa-solid fa-arrow-<%= trend === 'up' ? 'up' : 'down' %>"></i>
+    <span><%= trendText %></span>
+  </div>
+</div>

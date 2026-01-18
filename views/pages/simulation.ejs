@@ -1,0 +1,75 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Simulation</h1>
+      <p>Test what-if scenarios without affecting operations.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__header">Scenario Controls</div>
+    <div class="slider-grid">
+      <label>
+        HVAC Setpoint (C)
+        <input id="simSetpoint" type="range" min="19" max="26" value="22" />
+        <span class="slider-value" id="simSetpointVal">22</span>
+      </label>
+      <label>
+        Ventilation Level
+        <input id="simVent" type="range" min="1" max="5" value="3" />
+        <span class="slider-value" id="simVentVal">3</span>
+      </label>
+      <label>
+        Occupancy Factor
+        <input id="simOcc" type="range" min="50" max="120" value="90" />
+        <span class="slider-value" id="simOccVal">90</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid grid--tiles">
+    <div class="card tile">
+      <div class="tile__label">Predicted Energy</div>
+      <div class="tile__value" id="simEnergy">2,630 kWh</div>
+    </div>
+    <div class="card tile">
+      <div class="tile__label">Predicted Risk</div>
+      <div class="tile__value"><span class="pill pill--warn" id="simRisk">Warning</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const setpoint = document.getElementById('simSetpoint');
+  const vent = document.getElementById('simVent');
+  const occ = document.getElementById('simOcc');
+  const setpointVal = document.getElementById('simSetpointVal');
+  const ventVal = document.getElementById('simVentVal');
+  const occVal = document.getElementById('simOccVal');
+  const energyOut = document.getElementById('simEnergy');
+  const riskOut = document.getElementById('simRisk');
+
+  function updateSimulation(){
+    const sp = Number(setpoint.value);
+    const vt = Number(vent.value);
+    const oc = Number(occ.value);
+
+    setpointVal.textContent = sp;
+    ventVal.textContent = vt;
+    occVal.textContent = oc;
+
+    const base = 2400;
+    const energy = Math.round(base + (24 - sp) * 55 + vt * 120 + (oc - 80) * 6);
+    energyOut.textContent = energy.toLocaleString() + ' kWh';
+
+    let risk = 'ok';
+    if(oc > 105 || vt < 2 || sp > 25) risk = 'alert';
+    else if(oc > 95 || vt < 3 || sp > 24) risk = 'warn';
+
+    riskOut.className = 'pill ' + (risk === 'ok' ? 'pill--ok' : risk === 'warn' ? 'pill--warn' : 'pill--alert');
+    riskOut.textContent = risk === 'ok' ? 'Normal' : risk === 'warn' ? 'Warning' : 'Critical';
+  }
+
+  [setpoint, vent, occ].forEach(el => el.addEventListener('input', updateSimulation));
+  updateSimulation();
+</script>

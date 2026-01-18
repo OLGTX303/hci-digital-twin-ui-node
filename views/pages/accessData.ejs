@@ -1,0 +1,37 @@
+<div class="grid grid--3">
+  <div class="card">
+    <div class="card__title">Total Access Devices</div>
+    <div class="card__metric">--</div>
+    <div class="card__hint">Online / Offline</div>
+  </div>
+  <div class="card">
+    <div class="card__title">Total People</div>
+    <div class="card__metric">--</div>
+    <div class="card__hint">By type</div>
+  </div>
+  <div class="card">
+    <div class="card__title">Total Passes</div>
+    <div class="card__metric">--</div>
+    <div class="card__hint">Today</div>
+  </div>
+</div>
+
+<div class="card card--wide">
+  <div class="card__title">Statistics</div>
+  <div class="card__body">
+    <canvas id="accessChart" height="100"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('accessChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['1','2','3','4','5','6','7'],
+      datasets: [{ label: 'Passes', data: [5, 9, 6, 10, 7, 12, 8] }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>

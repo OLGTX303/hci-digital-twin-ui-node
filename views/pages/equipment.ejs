@@ -1,0 +1,56 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Equipment</h1>
+      <p>Inventory and power profile by room type.</p>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label>
+      Room Type
+      <select>
+        <option>All</option>
+        <option>ER</option>
+        <option>ICU</option>
+        <option>OT</option>
+        <option>Ward</option>
+      </select>
+    </label>
+    <label>
+      Power Rating
+      <select>
+        <option>All</option>
+        <option>0-2 kW</option>
+        <option>2-5 kW</option>
+        <option>5+ kW</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="card__header">Equipment Inventory</div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Power</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Vent-17</td><td>ER Triage</td><td>HVAC</td><td>4.2 kW</td><td><span class="pill pill--warn">Inspect</span></td></tr>
+        <tr><td>CT-04</td><td>CT</td><td>Imaging</td><td>6.1 kW</td><td><span class="pill pill--ok">Normal</span></td></tr>
+        <tr><td>AHU-12</td><td>Ward B2</td><td>HVAC</td><td>3.4 kW</td><td><span class="pill pill--alert">Critical</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="modal">
+    <div class="modal__title">Equipment Detail</div>
+    <p>CT-04 - Imaging suite, last service 4 days ago.</p>
+    <button class="btn btn--ghost">Close</button>
+  </div>
+</section>

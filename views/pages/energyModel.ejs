@@ -1,0 +1,479 @@
+<div class="energy-page">
+  <div class="energy-header">
+    <div class="energy-title">Hospital Energy Dashboard</div>
+    <div class="energy-subtitle">Live electricity usage by floor and ward</div>
+  </div>
+
+  <div class="energy-layout">
+    <aside class="energy-side card">
+      <div class="energy-section">
+        <div class="energy-section__title">Summary</div>
+        <div class="energy-cards">
+          <div class="energy-card">
+            <div class="energy-card__label">Total Usage</div>
+            <div class="energy-card__value">2,480 kWh</div>
+            <div class="energy-card__hint">Today</div>
+          </div>
+          <div class="energy-card">
+            <div class="energy-card__label">Peak Load</div>
+            <div class="energy-card__value">312 kW</div>
+            <div class="energy-card__hint">14:40</div>
+          </div>
+          <div class="energy-card">
+            <div class="energy-card__label">Abnormal Rooms</div>
+            <div class="energy-card__value">4</div>
+            <div class="energy-card__hint">Needs review</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="energy-section">
+        <div class="energy-section__title">Filters</div>
+        <div class="energy-filters">
+          <label class="energy-field">
+            <span>Floor</span>
+            <select id="floorFilter">
+              <option value="ground">Ground Floor</option>
+              <option value="first">1st Floor</option>
+            </select>
+          </label>
+          <label class="energy-field">
+            <span>Zone</span>
+            <select id="wardFilter">
+              <option value="all">All Zones</option>
+              <option value="ER">Emergency (ER)</option>
+              <option value="IMG">Imaging</option>
+              <option value="PUB">Public</option>
+              <option value="ADM">Administration</option>
+              <option value="EQUIP">Equipment</option>
+              <option value="SERV">Service</option>
+              <option value="ICU">ICU</option>
+              <option value="OT">Operating Theatre</option>
+              <option value="PACU">PACU</option>
+              <option value="STAFF">Staff</option>
+              <option value="UTIL">Utility</option>
+              <option value="WARD">Ward</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="energy-section">
+        <div class="energy-section__title">Parameters</div>
+        <div class="energy-toggles" id="paramToggles">
+          <button class="energy-toggle is-active" data-param="temp">Temperature</button>
+          <button class="energy-toggle" data-param="co2">CO2</button>
+          <button class="energy-toggle" data-param="power">Power</button>
+        </div>
+      </div>
+
+      <div class="energy-section">
+        <div class="energy-section__title">Room Detail</div>
+        <div class="energy-detail" id="roomDetail">
+          <div class="energy-detail__name">Select a room</div>
+          <div class="energy-detail__meta">Click any indicator on the floor plan</div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="energy-center card">
+      <div class="energy-center__title">Floor Plan Overview</div>
+      <div class="floorplan">
+        <div class="floorplan__tabs" id="floorTabs">
+          <button class="floorplan-tab is-active" data-floor="ground">Ground Floor</button>
+          <button class="floorplan-tab" data-floor="first">1st Floor</button>
+        </div>
+        <div class="floorplan__legend">
+          <div><span class="legend-dot legend-dot--ok"></span>Normal</div>
+          <div><span class="legend-dot legend-dot--warn"></span>Warning</div>
+          <div><span class="legend-dot legend-dot--alert"></span>Critical</div>
+        </div>
+
+        <div class="floorplan-map is-active" data-floor="ground">
+          <div class="floor-wing">
+            <div class="floor-wing__title">West Wing (Public + Admin)</div>
+            <div class="floor-wing__grid">
+              <div class="floor-room" data-room="G-REG" data-ward="PUB" data-floor="ground">Registration</div>
+              <div class="floor-room" data-room="G-WAIT" data-ward="PUB" data-floor="ground">Waiting Lounge</div>
+              <div class="floor-room" data-room="G-CONS1" data-ward="ADM" data-floor="ground">Consult Room 1</div>
+              <div class="floor-room" data-room="G-CONS2" data-ward="ADM" data-floor="ground">Consult Room 2</div>
+              <div class="floor-room" data-room="G-CONS3" data-ward="ADM" data-floor="ground">Consult Room 3</div>
+              <div class="floor-room" data-room="G-CONS4" data-ward="ADM" data-floor="ground">Consult Room 4</div>
+              <div class="floor-room" data-room="G-ADMIN" data-ward="ADM" data-floor="ground">Admin Office</div>
+              <div class="floor-room" data-room="G-EQUIP" data-ward="EQUIP" data-floor="ground">Equipment Storage</div>
+              <div class="floor-room" data-room="G-CLEAN" data-ward="UTIL" data-floor="ground">Clean Utility</div>
+              <div class="floor-room" data-room="G-DIRTY" data-ward="UTIL" data-floor="ground">Dirty Utility</div>
+            </div>
+            <div class="floor-corridor">Public Corridor</div>
+          </div>
+
+          <div class="floor-core">
+            <div class="floor-core__loop">Public Lobby (Patient Waiting)</div>
+            <div class="floor-room" data-room="G-LOBBY" data-ward="PUB" data-floor="ground">Waiting Area</div>
+          </div>
+
+          <div class="floor-wing">
+            <div class="floor-wing__title">East Wing (ER + Imaging + Service)</div>
+            <div class="floor-wing__grid floor-wing__grid--tall">
+              <div class="floor-room" data-room="G-ER-TRIAGE" data-ward="ER" data-floor="ground">ER Triage</div>
+              <div class="floor-room" data-room="G-ER-BAY1" data-ward="ER" data-floor="ground">ER Treatment Bay 1</div>
+              <div class="floor-room" data-room="G-ER-BAY2" data-ward="ER" data-floor="ground">ER Treatment Bay 2</div>
+              <div class="floor-room" data-room="G-ER-ISO" data-ward="ER" data-floor="ground">ER Isolation</div>
+              <div class="floor-room" data-room="G-ER-RESUS" data-ward="ER" data-floor="ground">Resuscitation</div>
+              <div class="floor-room" data-room="G-XRAY" data-ward="IMG" data-floor="ground">X-ray</div>
+              <div class="floor-room" data-room="G-CT" data-ward="IMG" data-floor="ground">CT</div>
+              <div class="floor-room" data-room="G-US" data-ward="IMG" data-floor="ground">Ultrasound</div>
+              <div class="floor-room" data-room="G-IMG-CTRL" data-ward="IMG" data-floor="ground">Imaging Control</div>
+              <div class="floor-room" data-room="G-SERVICE" data-ward="SERV" data-floor="ground">Ambulance / Service</div>
+              <div class="floor-room" data-room="G-WASTE" data-ward="SERV" data-floor="ground">Waste Holding</div>
+            </div>
+            <div class="floor-corridor">Restricted ER Corridor</div>
+          </div>
+        </div>
+
+        <div class="floorplan-map" data-floor="first">
+          <div class="floor-wing">
+            <div class="floor-wing__title">West Wing (Staff + ICU + Ward)</div>
+            <div class="floor-wing__grid">
+              <div class="floor-room" data-room="F-STAFF1" data-ward="STAFF" data-floor="first">Staff Office 1</div>
+              <div class="floor-room" data-room="F-STAFF2" data-ward="STAFF" data-floor="first">Staff Office 2</div>
+              <div class="floor-room" data-room="F-CALL1" data-ward="STAFF" data-floor="first">On-call Room 1</div>
+              <div class="floor-room" data-room="F-CALL2" data-ward="STAFF" data-floor="first">On-call Room 2</div>
+              <div class="floor-room" data-room="F-ICU1" data-ward="ICU" data-floor="first">ICU Bed 1</div>
+              <div class="floor-room" data-room="F-ICU2" data-ward="ICU" data-floor="first">ICU Bed 2</div>
+              <div class="floor-room" data-room="F-ICU3" data-ward="ICU" data-floor="first">ICU Bed 3</div>
+              <div class="floor-room" data-room="F-ICU-ISO" data-ward="ICU" data-floor="first">ICU Isolation</div>
+              <div class="floor-room" data-room="F-WARD-A1" data-ward="WARD" data-floor="first">Ward A1</div>
+              <div class="floor-room" data-room="F-WARD-A2" data-ward="WARD" data-floor="first">Ward A2</div>
+              <div class="floor-room" data-room="F-WARD-B1" data-ward="WARD" data-floor="first">Ward B1</div>
+              <div class="floor-room" data-room="F-WARD-B2" data-ward="WARD" data-floor="first">Ward B2</div>
+              <div class="floor-room" data-room="F-CLEAN" data-ward="UTIL" data-floor="first">Clean Utility</div>
+              <div class="floor-room" data-room="F-DIRTY" data-ward="UTIL" data-floor="first">Dirty Utility</div>
+            </div>
+            <div class="floor-corridor">Staff Corridor</div>
+          </div>
+
+          <div class="floor-core">
+            <div class="floor-core__loop">ICU Hub + PACU</div>
+            <div class="floor-room" data-room="F-ICU-NURSE" data-ward="ICU" data-floor="first">ICU Nurse Station</div>
+            <div class="floor-room" data-room="F-PACU" data-ward="PACU" data-floor="first">PACU</div>
+          </div>
+
+          <div class="floor-wing">
+            <div class="floor-wing__title">East Wing (Operating Theatre)</div>
+            <div class="floor-wing__grid floor-wing__grid--tall">
+              <div class="floor-room" data-room="F-OT1" data-ward="OT" data-floor="first">OT Room 1</div>
+              <div class="floor-room" data-room="F-OT2" data-ward="OT" data-floor="first">OT Room 2</div>
+              <div class="floor-room" data-room="F-SCRUB" data-ward="OT" data-floor="first">Scrub & Gown</div>
+              <div class="floor-room" data-room="F-ANESTH" data-ward="OT" data-floor="first">Anesthesia Prep</div>
+              <div class="floor-room" data-room="F-STERILE" data-ward="OT" data-floor="first">Sterile Store</div>
+              <div class="floor-room" data-room="F-POSTOP" data-ward="PACU" data-floor="first">Post-op Bay</div>
+            </div>
+            <div class="floor-corridor">Restricted OT Corridor</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="energy-model card">
+      <div class="energy-center__title">3D Building Model</div>
+      <div class="energy-model__viewer" id="energyThreeViewer">
+        <canvas class="energy-model__canvas" id="energyThreeCanvas" aria-label="3D building model"></canvas>
+        <div class="model-tooltip" id="energyModelTooltip" role="status" aria-live="polite"></div>
+        <div class="model-loading" id="energyModelLoading">
+          <img src="/images/intial.svg" alt="Loading model" />
+        </div>
+      </div>
+      <div class="energy-model__hint">Rotate to inspect electrical zones.</div>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import * as THREE from '/three/three.module.js';
+  import { GLTFLoader } from '/three/GLTFLoader.js';
+  import { OrbitControls } from '/three/OrbitControls.js';
+</script>
+<script>
+  const rooms = [
+    { id: 'G-REG', label: 'Registration', floor: 'ground', ward: 'PUB', temp: 24.2, co2: 540 },
+    { id: 'G-WAIT', label: 'Waiting Lounge', floor: 'ground', ward: 'PUB', temp: 25.1, co2: 620 },
+    { id: 'G-CONS1', label: 'Consult Room 1', floor: 'ground', ward: 'ADM', temp: 23.7, co2: 480 },
+    { id: 'G-CONS2', label: 'Consult Room 2', floor: 'ground', ward: 'ADM', temp: 24.5, co2: 540 },
+    { id: 'G-CONS3', label: 'Consult Room 3', floor: 'ground', ward: 'ADM', temp: 25.2, co2: 680 },
+    { id: 'G-CONS4', label: 'Consult Room 4', floor: 'ground', ward: 'ADM', temp: 24.0, co2: 520 },
+    { id: 'G-ADMIN', label: 'Admin Office', floor: 'ground', ward: 'ADM', temp: 23.9, co2: 500 },
+    { id: 'G-EQUIP', label: 'Equipment Storage', floor: 'ground', ward: 'EQUIP', temp: 22.8, co2: 450 },
+    { id: 'G-CLEAN', label: 'Clean Utility', floor: 'ground', ward: 'UTIL', temp: 22.9, co2: 430 },
+    { id: 'G-DIRTY', label: 'Dirty Utility', floor: 'ground', ward: 'UTIL', temp: 25.4, co2: 690 },
+    { id: 'G-LOBBY', label: 'Waiting Area', floor: 'ground', ward: 'PUB', temp: 24.7, co2: 610 },
+    { id: 'G-ER-TRIAGE', label: 'ER Triage', floor: 'ground', ward: 'ER', temp: 24.8, co2: 720 },
+    { id: 'G-ER-BAY1', label: 'ER Treatment Bay 1', floor: 'ground', ward: 'ER', temp: 25.6, co2: 820 },
+    { id: 'G-ER-BAY2', label: 'ER Treatment Bay 2', floor: 'ground', ward: 'ER', temp: 24.9, co2: 760 },
+    { id: 'G-ER-ISO', label: 'ER Isolation', floor: 'ground', ward: 'ER', temp: 23.8, co2: 520 },
+    { id: 'G-ER-RESUS', label: 'Resuscitation', floor: 'ground', ward: 'ER', temp: 22.4, co2: 430 },
+    { id: 'G-XRAY', label: 'X-ray', floor: 'ground', ward: 'IMG', temp: 23.2, co2: 490 },
+    { id: 'G-CT', label: 'CT', floor: 'ground', ward: 'IMG', temp: 22.6, co2: 420 },
+    { id: 'G-US', label: 'Ultrasound', floor: 'ground', ward: 'IMG', temp: 23.9, co2: 520 },
+    { id: 'G-IMG-CTRL', label: 'Imaging Control', floor: 'ground', ward: 'IMG', temp: 24.1, co2: 560 },
+    { id: 'G-SERVICE', label: 'Ambulance / Service', floor: 'ground', ward: 'SERV', temp: 26.8, co2: 980 },
+    { id: 'G-WASTE', label: 'Waste Holding', floor: 'ground', ward: 'SERV', temp: 27.2, co2: 920 },
+    { id: 'F-STAFF1', label: 'Staff Office 1', floor: 'first', ward: 'STAFF', temp: 23.6, co2: 520 },
+    { id: 'F-STAFF2', label: 'Staff Office 2', floor: 'first', ward: 'STAFF', temp: 24.1, co2: 560 },
+    { id: 'F-CALL1', label: 'On-call Room 1', floor: 'first', ward: 'STAFF', temp: 24.4, co2: 590 },
+    { id: 'F-CALL2', label: 'On-call Room 2', floor: 'first', ward: 'STAFF', temp: 25.6, co2: 720 },
+    { id: 'F-ICU1', label: 'ICU Bed 1', floor: 'first', ward: 'ICU', temp: 22.5, co2: 420 },
+    { id: 'F-ICU2', label: 'ICU Bed 2', floor: 'first', ward: 'ICU', temp: 22.8, co2: 430 },
+    { id: 'F-ICU3', label: 'ICU Bed 3', floor: 'first', ward: 'ICU', temp: 23.4, co2: 520 },
+    { id: 'F-ICU-ISO', label: 'ICU Isolation', floor: 'first', ward: 'ICU', temp: 23.2, co2: 480 },
+    { id: 'F-WARD-A1', label: 'Ward A1', floor: 'first', ward: 'WARD', temp: 24.1, co2: 560 },
+    { id: 'F-WARD-A2', label: 'Ward A2', floor: 'first', ward: 'WARD', temp: 25.4, co2: 720 },
+    { id: 'F-WARD-B1', label: 'Ward B1', floor: 'first', ward: 'WARD', temp: 24.6, co2: 590 },
+    { id: 'F-WARD-B2', label: 'Ward B2', floor: 'first', ward: 'WARD', temp: 26.1, co2: 820 },
+    { id: 'F-CLEAN', label: 'Clean Utility', floor: 'first', ward: 'UTIL', temp: 22.9, co2: 430 },
+    { id: 'F-DIRTY', label: 'Dirty Utility', floor: 'first', ward: 'UTIL', temp: 25.4, co2: 690 },
+    { id: 'F-ICU-NURSE', label: 'ICU Nurse Station', floor: 'first', ward: 'ICU', temp: 23.1, co2: 510 },
+    { id: 'F-PACU', label: 'PACU', floor: 'first', ward: 'PACU', temp: 24.6, co2: 600 },
+    { id: 'F-OT1', label: 'OT Room 1', floor: 'first', ward: 'OT', temp: 20.6, co2: 420 },
+    { id: 'F-OT2', label: 'OT Room 2', floor: 'first', ward: 'OT', temp: 20.9, co2: 430 },
+    { id: 'F-SCRUB', label: 'Scrub & Gown', floor: 'first', ward: 'OT', temp: 21.8, co2: 450 },
+    { id: 'F-ANESTH', label: 'Anesthesia Prep', floor: 'first', ward: 'OT', temp: 21.6, co2: 440 },
+    { id: 'F-STERILE', label: 'Sterile Store', floor: 'first', ward: 'OT', temp: 21.3, co2: 420 },
+    { id: 'F-POSTOP', label: 'Post-op Bay', floor: 'first', ward: 'PACU', temp: 24.9, co2: 640 }
+  ];
+
+  function seededRandom(seed){
+    let s = seed % 2147483647;
+    if(s <= 0) s += 2147483646;
+    return function(){
+      s = s * 16807 % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+
+  const rand = seededRandom(Date.now() % 100000);
+  rooms.forEach((room, idx) => {
+    const base = room.ward === 'ER' || room.ward === 'OT' ? 18 : 8;
+    const variance = room.ward === 'ICU' ? 6 : 10;
+    const watt = Math.round(base + rand() * variance + (idx % 3));
+    room.power = watt;
+    if(watt >= 24){
+      room.status = 'alert';
+    } else if(watt >= 18){
+      room.status = 'warn';
+    } else {
+      room.status = 'ok';
+    }
+  });
+
+  const roomDetail = document.getElementById('roomDetail');
+  const floorFilter = document.getElementById('floorFilter');
+  const wardFilter = document.getElementById('wardFilter');
+  const paramToggles = document.getElementById('paramToggles');
+  const floorTabs = document.getElementById('floorTabs');
+  let activeParam = 'temp';
+
+  function updateDetail(room){
+    roomDetail.innerHTML = `
+      <div class="energy-detail__name">${room.label}</div>
+      <div class="energy-detail__meta">ID: ${room.id} | ${room.floor === 'ground' ? 'Ground Floor' : '1st Floor'} | ${room.ward}</div>
+      <div class="energy-detail__metrics">
+        <div><span>Temperature</span><strong>${room.temp} C</strong></div>
+        <div><span>CO2</span><strong>${room.co2} ppm</strong></div>
+        <div><span>Power</span><strong>${room.power} kW</strong></div>
+        <div><span>Status</span><strong class="status-${room.status}">${room.status.toUpperCase()}</strong></div>
+      </div>
+    `;
+  }
+
+  function syncTabs(floor){
+    floorTabs.querySelectorAll('.floorplan-tab').forEach(tab => {
+      tab.classList.toggle('is-active', tab.dataset.floor === floor);
+    });
+    document.querySelectorAll('.floorplan-map').forEach(map => {
+      map.classList.toggle('is-active', map.dataset.floor === floor);
+    });
+  }
+
+  function renderIndicators(){
+    const activeFloor = floorFilter.value;
+    const activeWard = wardFilter.value;
+    syncTabs(activeFloor);
+
+    document.querySelectorAll('.floor-room').forEach(roomEl => {
+      const roomId = roomEl.getAttribute('data-room');
+      const room = rooms.find(r => r.id === roomId);
+      if(!room){
+        roomEl.classList.add('is-hidden');
+        return;
+      }
+      const matchFloor = room.floor === activeFloor;
+      const matchWard = activeWard === 'all' || room.ward === activeWard;
+      roomEl.classList.toggle('is-hidden', !matchFloor || !matchWard);
+
+      roomEl.classList.remove('room-status-ok', 'room-status-warn', 'room-status-alert');
+      roomEl.classList.add(`room-status-${room.status}`);
+      const value = activeParam === 'temp' ? room.temp + ' C' : activeParam === 'co2' ? room.co2 + ' ppm' : room.power + ' kW';
+      const label = activeParam === 'temp' ? 'Temp' : activeParam === 'co2' ? 'CO2' : 'Power';
+      roomEl.innerHTML = `
+        <div class="floor-room__label">${room.label}</div>
+        <button class="room-indicator room-indicator--${room.status}" data-room="${room.id}">
+          <span class="room-indicator__label">${label}</span>
+          <span class="room-indicator__value">${value}</span>
+        </button>
+      `;
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.room-indicator');
+    if(!button) return;
+    const room = rooms.find(r => r.id === button.dataset.room);
+    if(room){ updateDetail(room); }
+  });
+
+  paramToggles.addEventListener('click', (event) => {
+    const target = event.target.closest('button');
+    if(!target) return;
+    paramToggles.querySelectorAll('.energy-toggle').forEach(btn => btn.classList.remove('is-active'));
+    target.classList.add('is-active');
+    activeParam = target.dataset.param;
+    renderIndicators();
+  });
+
+  floorTabs.addEventListener('click', (event) => {
+    const tab = event.target.closest('.floorplan-tab');
+    if(!tab) return;
+    floorFilter.value = tab.dataset.floor;
+    renderIndicators();
+  });
+
+  floorFilter.addEventListener('change', renderIndicators);
+  wardFilter.addEventListener('change', renderIndicators);
+
+  renderIndicators();
+</script>
+
+<script type="module">
+  import * as THREE from '/three/three.module.js';
+  import { GLTFLoader } from '/three/GLTFLoader.js';
+  import { OrbitControls } from '/three/OrbitControls.js';
+
+  const container = document.getElementById('energyThreeViewer');
+  const canvas = document.getElementById('energyThreeCanvas');
+  const tooltip = document.getElementById('energyModelTooltip');
+  if(container && canvas){
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    camera.position.set(6, 6, 8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio || 1);
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir.position.set(6, 8, 4);
+    dir.castShadow = true;
+    scene.add(dir);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let meshes = [];
+
+  const loader = new GLTFLoader();
+  const loadingOverlay = document.getElementById('energyModelLoading');
+  loader.load('/3dmodel/hospital.project.glb', (gltf) => {
+    const model = gltf.scene;
+    model.traverse((child) => {
+      if(child.isMesh){
+        child.castShadow = true;
+        child.receiveShadow = true;
+        meshes.push(child);
+      }
+    });
+    scene.add(model);
+    if(loadingOverlay){ loadingOverlay.style.display = 'none'; }
+  });
+
+    function sizeRenderer(){
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(1, rect.width);
+      const height = Math.max(1, rect.height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    }
+
+    function hashCode(str){
+      let h = 0;
+      for(let i=0;i<str.length;i++){
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function roomMetrics(name){
+      const seed = hashCode(name || 'room');
+      const temp = (20 + (seed % 12)) + '.' + (seed % 9);
+      const co2 = 420 + (seed % 700);
+      const power = 6 + (seed % 20);
+      return { temp, co2, power };
+    }
+
+    function showTooltip(event, target){
+      if(!tooltip) return;
+      const name = target?.name || 'Room';
+      const metrics = roomMetrics(name);
+      tooltip.innerHTML = `
+        <div class="model-tooltip__title">${name}</div>
+        <div class="model-tooltip__meta">Temp: ${metrics.temp} C</div>
+        <div class="model-tooltip__meta">CO2: ${metrics.co2} ppm</div>
+        <div class="model-tooltip__meta">Power: ${metrics.power} kW</div>
+      `;
+      tooltip.style.display = 'block';
+      tooltip.style.left = `${event.offsetX + 12}px`;
+      tooltip.style.top = `${event.offsetY + 12}px`;
+    }
+
+    function hideTooltip(){
+      if(!tooltip) return;
+      tooltip.style.display = 'none';
+    }
+
+    function onPointerMove(event){
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(meshes, true);
+      if(intersects.length){
+        showTooltip(event, intersects[0].object);
+      } else {
+        hideTooltip();
+      }
+    }
+
+    canvas.addEventListener('mousemove', onPointerMove);
+    canvas.addEventListener('mouseleave', hideTooltip);
+
+    function animate(){
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    sizeRenderer();
+    animate();
+    window.addEventListener('resize', sizeRenderer);
+  }
+</script>

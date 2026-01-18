@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title><%= pageTitle %> - Eorro_503_enegy_spirity</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="icon" type="image/png" href="/images/icon.png"/>
+  <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+  <% const pageMode = typeof mode !== "undefined" ? mode : "access"; %>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__logo"><img src="/images/icon.png" alt="Energy Spirity"/></div>
+        <div class="brand__text">
+          <div class="brand__name">enegy spirity</div>
+          <div class="brand__sub">Smart Platform</div>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <% function isActive(href){ return activePath === href; } %>
+        <% function isAncestor(item){ 
+             if(!item) return false;
+             if(item.href && activePath === item.href) return true;
+             if(!item.children) return false;
+             return item.children.some(c => isAncestor(c));
+           } %>
+
+        <div class="sidebar__mode-toggle">
+          <label class="mode-toggle__label">
+            <span>Energy</span>
+            <input
+              class="mode-toggle__input"
+              type="checkbox"
+              <%= pageMode === 'access' ? 'checked' : '' %>
+              onchange="window.location.href=this.checked ? '/access/dashboard?mode=access' : '/?mode=energy'"
+              aria-label="Toggle Access Control mode"
+            />
+            <span class="mode-toggle__slider"></span>
+            <span>Access</span>
+          </label>
+        </div>
+
+        <% menu.forEach(group => { %>
+          <div class="nav__section">
+            <div class="nav__section-title"><%= group.section %></div>
+
+            <% group.items.forEach(item => { 
+                 const hasChildren = !!item.children;
+                 const expanded = hasChildren && isAncestor(item);
+            %>
+              <% if(!hasChildren){ %>
+                <a class="nav__item <%= isActive(item.href) ? 'is-active' : '' %>" href="<%= item.href %>?mode=access">
+                  <i class="nav__icon <%= item.icon %>"></i>
+                  <span class="nav__label"><%= item.label %></span>
+                </a>
+              <% } else { %>
+                <button class="nav__item nav__item--btn <%= expanded ? 'is-expanded' : '' %>" type="button" data-collapse="<%= item.key %>">
+                  <i class="nav__icon <%= item.icon %>"></i>
+                  <span class="nav__label"><%= item.label %></span>
+                  <i class="nav__chev fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="nav__sub <%= expanded ? 'is-open' : '' %>" data-collapse-panel="<%= item.key %>">
+                  <% item.children.forEach(child => { 
+                       const childHasChildren = !!child.children;
+                       const childExpanded = childHasChildren && isAncestor(child);
+                  %>
+                    <% if(!childHasChildren){ %>
+                      <a class="nav__sub-item <%= isActive(child.href) ? 'is-active' : '' %>" href="<%= child.href %>?mode=access">
+                        <span class="dot"></span><%= child.label %>
+                      </a>
+                    <% } else { %>
+                      <button class="nav__sub-item nav__sub-item--btn <%= childExpanded ? 'is-expanded' : '' %>" type="button" data-collapse="<%= child.key %>">
+                        <span class="dot"></span><%= child.label %>
+                        <i class="nav__chev fa-solid fa-chevron-right"></i>
+                      </button>
+                      <div class="nav__sub nav__sub--nested <%= childExpanded ? 'is-open' : '' %>" data-collapse-panel="<%= child.key %>">
+                        <% child.children.forEach(gc => { %>
+                          <a class="nav__sub-item nav__sub-item--nested <%= isActive(gc.href) ? 'is-active' : '' %>" href="<%= gc.href %>?mode=access">
+                            <span class="dot dot--small"></span><%= gc.label %>
+                          </a>
+                        <% }) %>
+                      </div>
+                    <% } %>
+                  <% }) %>
+                </div>
+              <% } %>
+            <% }) %>
+          </div>
+        <% }) %>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="topbar__btn" id="sidebarToggle" type="button" title="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="topbar__right"></div>
+      </header>
+
+      <section class="content">
+        <%- body %>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

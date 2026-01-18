@@ -1,0 +1,43 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Map Editor</h1>
+      <p>Assign rooms and sensors on the floor image.</p>
+    </div>
+  </div>
+
+  <% if (queryParams?.action === 'add-room') { %>
+    <div class="card notice-card">Add Room mode enabled. Click the floor image to place a new room.</div>
+  <% } %>
+  <% if (queryParams?.action === 'draw-polygon') { %>
+    <div class="card notice-card">Draw Polygon mode enabled. Start drawing on the floor image.</div>
+  <% } %>
+
+  <div class="grid grid--map">
+    <div class="card map-canvas">
+      <div class="map-canvas__placeholder">Floor Image Placeholder</div>
+      <div class="map-canvas__tools">
+        <a class="btn btn--ghost" href="/map-editor?action=add-room">Add Room</a>
+        <a class="btn btn--ghost" href="/map-editor?action=draw-polygon">Draw Polygon</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header">Room List</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Polygon</th>
+            <th>Sensors</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>ER Triage</td><td>ER</td><td>(12,8)...</td><td>CO2, Temp</td></tr>
+          <tr><td>ICU 1</td><td>ICU</td><td>(20,14)...</td><td>Temp, Energy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

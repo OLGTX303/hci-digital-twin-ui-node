@@ -1,0 +1,87 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Analytics</h1>
+      <p>Energy performance and comparisons.</p>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <%- include('../partials/kpiCard', { label: 'Energy Intensity', value: '42 kWh/m2', trend: 'down', trendText: '-6%' }) %>
+    <%- include('../partials/kpiCard', { label: 'CO2 Compliance', value: '94%', trend: 'up', trendText: '+2%' }) %>
+    <%- include('../partials/kpiCard', { label: 'Peak Demand', value: '312 kW', trend: 'up', trendText: '+8%' }) %>
+  </div>
+
+  <div class="grid grid--analytics">
+    <div class="card chart chart--energy">
+      <div class="card__header">Energy Trend</div>
+      <div class="chart__placeholder">
+        <canvas id="energyTrendChart" height="140"></canvas>
+        <div class="chart__footer">Today 312 kW peak</div>
+      </div>
+    </div>
+    <div class="card chart chart--co2">
+      <div class="card__header">CO2 Trend</div>
+      <div class="chart__placeholder">
+        <canvas id="co2TrendChart" height="140"></canvas>
+        <div class="chart__footer">Avg 560 ppm</div>
+      </div>
+    </div>
+    <div class="card chart chart--load">
+      <div class="card__header">Equipment Load</div>
+      <div class="chart__placeholder">
+        <canvas id="loadTrendChart" height="140"></canvas>
+        <div class="chart__footer">Critical assets: 6</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card compare">
+    <div class="card__header">Compare Wards</div>
+    <div class="compare__grid">
+      <div>
+        <h4>Ward A</h4>
+        <p>Avg CO2: 520 ppm</p>
+        <p>Energy: 98 kWh</p>
+      </div>
+      <div>
+        <h4>Ward B</h4>
+        <p>Avg CO2: 610 ppm</p>
+        <p>Energy: 112 kWh</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  function renderTrend(id, color, fill){
+    const el = document.getElementById(id);
+    if(!el) return;
+    new Chart(el, {
+      type: 'line',
+      data: {
+        labels: [0,1,2,3,4,5,6],
+        datasets: [{
+          data: [28,30,27,29,30,31,30],
+          borderColor: color,
+          backgroundColor: fill,
+          tension: 0.35,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, display: false },
+          x: { display: false }
+        }
+      }
+    });
+  }
+
+  renderTrend('energyTrendChart', '#1677ff', 'rgba(22,119,255,0.08)');
+  renderTrend('co2TrendChart', '#38bdf8', 'rgba(56,189,248,0.08)');
+  renderTrend('loadTrendChart', '#f59e0b', 'rgba(245,158,11,0.08)');
+</script>

@@ -1,0 +1,51 @@
+<div class="grid grid--2">
+  <div class="card">
+    <div class="card__title">Upload Photo</div>
+    <div class="card__body">
+      <div class="dropzone" id="dropzone">
+        <i class="fa-regular fa-image"></i>
+        <div class="dropzone__text">Click to upload</div>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+
+      <div class="form-row">
+        <label>Similarity Threshold</label>
+        <select>
+          <option>0.80</option>
+          <option>0.85</option>
+          <option selected>0.90</option>
+          <option>0.95</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Top N</label>
+        <select>
+          <option>5</option>
+          <option selected>10</option>
+          <option>20</option>
+        </select>
+      </div>
+
+      <button class="btn btn--primary" style="width:100%;margin-top:12px;">
+        <i class="fa-solid fa-magnifying-glass"></i> Search
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__title">Results</div>
+    <div class="card__body">
+      <div class="empty">
+        <div class="empty__icon"><i class="fa-regular fa-face-smile"></i></div>
+        <div class="empty__text">No results yet</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dz = document.getElementById('dropzone');
+  const inp = document.getElementById('fileInput');
+  dz.addEventListener('click', () => inp.click());
+</script>

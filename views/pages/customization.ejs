@@ -1,0 +1,75 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Customization</h1>
+      <p>Role-based views, data types, and simplified layout.</p>
+    </div>
+  </div>
+
+  <% const currentRole = queryParams?.role || 'Energy Manager'; %>
+  <% const currentWard = queryParams?.ward || 'All'; %>
+  <% const simplified = queryParams?.simplified === '1'; %>
+  <% const metrics = Array.isArray(queryParams?.metrics)
+    ? queryParams.metrics
+    : (queryParams?.metrics ? String(queryParams.metrics).split(',') : ['Temperature', 'CO2']); %>
+
+  <% if (queryParams?.saved === '1') { %>
+    <div class="card notice-card">Preferences saved for your role.</div>
+  <% } %>
+
+  <form class="page-form" method="get" action="/customization">
+    <input type="hidden" name="saved" value="1" />
+    <div class="card">
+      <div class="card__header">Role-Based View</div>
+      <div class="form-grid">
+        <label>
+          Role
+          <select name="role">
+            <option <%= currentRole === 'Energy Manager' ? 'selected' : '' %>>Energy Manager</option>
+            <option <%= currentRole === 'Maintenance Technician' ? 'selected' : '' %>>Maintenance Technician</option>
+            <option <%= currentRole === 'Ward Manager' ? 'selected' : '' %>>Ward Manager</option>
+            <option <%= currentRole === 'Admin' ? 'selected' : '' %>>Admin</option>
+          </select>
+        </label>
+        <label>
+          Ward
+          <select name="ward">
+            <option <%= currentWard === 'All' ? 'selected' : '' %>>All</option>
+            <option <%= currentWard === 'ER' ? 'selected' : '' %>>ER</option>
+            <option <%= currentWard === 'ICU' ? 'selected' : '' %>>ICU</option>
+            <option <%= currentWard === 'Ward B' ? 'selected' : '' %>>Ward B</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <span>Simplified View</span>
+          <input type="checkbox" name="simplified" value="1" <%= simplified ? 'checked' : '' %> />
+          <span class="toggle__slider" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header">Data Types</div>
+      <div class="pill-select">
+        <label class="pill-check">
+          <input type="checkbox" name="metrics" value="Temperature" <%= metrics.includes('Temperature') ? 'checked' : '' %> />
+          <span>Temperature</span>
+        </label>
+        <label class="pill-check">
+          <input type="checkbox" name="metrics" value="CO2" <%= metrics.includes('CO2') ? 'checked' : '' %> />
+          <span>CO2</span>
+        </label>
+        <label class="pill-check">
+          <input type="checkbox" name="metrics" value="Energy" <%= metrics.includes('Energy') ? 'checked' : '' %> />
+          <span>Energy</span>
+        </label>
+        <label class="pill-check">
+          <input type="checkbox" name="metrics" value="Humidity" <%= metrics.includes('Humidity') ? 'checked' : '' %> />
+          <span>Humidity</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn btn--primary" type="submit">Save Preferences</button>
+  </form>
+</section>

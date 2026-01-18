@@ -1,0 +1,69 @@
+<% const focusWorkOrder = queryParams?.workOrder || ''; %>
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Maintenance</h1>
+      <p>Work orders and technician workflow.</p>
+    </div>
+    <a class="btn btn--primary" href="/maintenance?new=1">New Work Order</a>
+  </div>
+
+  <% if (queryParams?.new === '1') { %>
+    <div class="card notice-card">
+      New work order created. Track it in the list below.
+    </div>
+  <% } %>
+
+  <% if (queryParams?.source === 'alerts') { %>
+    <div class="card notice-card">
+      Alert acknowledged. Work order <strong><%= focusWorkOrder || 'WO-1201' %></strong> is ready for tracking.
+    </div>
+  <% } %>
+
+  <div class="grid grid--maintenance">
+    <div class="card">
+      <div class="card__header">Work Orders</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Room</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Assignee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="<%= focusWorkOrder === 'WO-1201' ? 'is-focus' : '' %>"><td>WO-1201</td><td>ER Triage</td><td>CO2 spike</td><td><span class="pill pill--alert">Open</span></td><td>Lin</td></tr>
+          <tr class="<%= focusWorkOrder === 'WO-1202' ? 'is-focus' : '' %>"><td>WO-1202</td><td>Ward B2</td><td>Temp drift</td><td><span class="pill pill--warn">In Progress</span></td><td>Jia</td></tr>
+          <tr class="<%= focusWorkOrder === 'WO-1203' ? 'is-focus' : '' %>"><td>WO-1203</td><td>CT</td><td>Power surge</td><td><span class="pill pill--ok">Scheduled</span></td><td>Ahmed</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card__header">Mini Kanban</div>
+      <div class="kanban">
+        <div>
+          <h4>To Do</h4>
+          <div class="kanban-card">Inspect ER ventilation</div>
+          <div class="kanban-card">Replace CT filter</div>
+        </div>
+        <div>
+          <h4>Doing</h4>
+          <div class="kanban-card">Ward B2 HVAC reset</div>
+        </div>
+        <div>
+          <h4>Done</h4>
+          <div class="kanban-card">ICU sensor calibration</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer">
+    <div class="drawer__title">Work Order Detail</div>
+    <p>WO-1202 - Ward B2 temperature drift.</p>
+    <button class="btn btn--ghost">Assign Technician</button>
+  </div>
+</section>

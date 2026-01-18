@@ -1,0 +1,47 @@
+<div class="card card--wide">
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--primary"><i class="fa-solid fa-link"></i> Device Binding Code</button>
+      <button class="btn"><i class="fa-solid fa-arrow-up-from-bracket"></i> Software Upgrade</button>
+    </div>
+    <div class="toolbar__right">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input placeholder="Search by name / id / type / model" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Device ID</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Model</th>
+          <th>Status</th>
+          <th>Location</th>
+          <th style="width:150px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for(let i=1;i<=10;i++){ %>
+          <tr>
+            <td>DEV-<%= 1000+i %></td>
+            <td>Device <%= i %></td>
+            <td>Terminal</td>
+            <td>Model X</td>
+            <td><span class="pill pill--ok">Online</span></td>
+            <td>--</td>
+            <td>
+              <a class="link">Sync</a><span class="sep">|</span>
+              <a class="link">Config</a><span class="sep">|</span>
+              <a class="link link--danger">Unbind</a>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

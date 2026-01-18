@@ -1,0 +1,97 @@
+<% const roomName = room?.name || 'ER Triage'; %>
+<% const roomStatus = room?.status || 'alert'; %>
+<% const metrics = room?.metrics || { temperature: '27.4 C', humidity: '62%', co2: '980 ppm', energy: '26 kW' }; %>
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Room Detail</h1>
+      <p>Room: <%= roomName %></p>
+    </div>
+    <span class="pill pill--<%= roomStatus %>"><%= roomStatus === 'alert' ? 'Critical' : roomStatus === 'warn' ? 'Warning' : 'Normal' %></span>
+  </div>
+
+  <div class="tabs" data-tabs>
+    <button class="tab is-active" type="button" data-tab="live">Live</button>
+    <button class="tab" type="button" data-tab="trends">Trends</button>
+    <button class="tab" type="button" data-tab="equipment">Equipment</button>
+    <button class="tab" type="button" data-tab="history">History</button>
+  </div>
+
+  <div class="tab-panels">
+    <section class="tab-panel is-active" data-panel="live">
+      <div class="grid grid--tiles">
+        <div class="card tile">
+          <div class="tile__label">Temperature</div>
+          <div class="tile__value"><%= metrics.temperature %></div>
+        </div>
+        <div class="card tile">
+          <div class="tile__label">Humidity</div>
+          <div class="tile__value"><%= metrics.humidity %></div>
+        </div>
+        <div class="card tile">
+          <div class="tile__label">CO2</div>
+          <div class="tile__value"><%= metrics.co2 %></div>
+        </div>
+        <div class="card tile">
+          <div class="tile__label">Energy</div>
+          <div class="tile__value"><%= metrics.energy %></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="trends">
+      <div class="card">
+        <div class="card__header">Trends</div>
+        <div class="chart__placeholder">
+          <div>24h CO2 + Temperature trend</div>
+          <canvas aria-hidden="true"></canvas>
+          <div class="chart__footer">Last updated 5 min ago</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="equipment">
+      <div class="card">
+        <div class="card__header">Equipment</div>
+        <ul class="list">
+          <li>HVAC Zone B - Running</li>
+          <li>CO2 Sensor - Calibrated 3 days ago</li>
+          <li>Thermostat - Battery OK</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="history">
+      <div class="card">
+        <div class="card__header">History</div>
+        <ul class="list">
+          <li>08:12 CO2 spike acknowledged</li>
+          <li>07:40 Temperature drift resolved</li>
+          <li>Yesterday 16:05 Filter replaced</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn--primary" href="/maintenance?source=room&workOrder=WO-NEW&room=<%= room?.id || 'ER-01' %>">Create Work Order</a>
+    <a class="btn btn--ghost" href="/alerts?room=<%= room?.id || 'ER-01' %>">Acknowledge Alert</a>
+    <a class="btn btn--ghost" href="/maintenance?note=1&room=<%= room?.id || 'ER-01' %>">Add Note</a>
+  </div>
+</section>
+
+<script>
+  (function(){
+    const tabs = document.querySelector('[data-tabs]');
+    if(!tabs) return;
+    const tabButtons = Array.from(tabs.querySelectorAll('[data-tab]'));
+    const panels = Array.from(document.querySelectorAll('[data-panel]'));
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabButtons.forEach((tab) => tab.classList.toggle('is-active', tab === btn));
+        panels.forEach((panel) => panel.classList.toggle('is-active', panel.getAttribute('data-panel') === target));
+      });
+    });
+  })();
+</script>

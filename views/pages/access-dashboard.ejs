@@ -1,0 +1,331 @@
+<div class="dashboard-wrap">
+  <div id="leafletMap" class="leaflet-map gmap-map" aria-hidden="true"></div>
+  <button id="mapToggle" class="map-toggle" title="Toggle map interactions">Map: Off</button>
+
+  <div class="dashboard">
+  <div class="dashboard__left">
+    <div class="card">
+      <div class="card__title">Personnel Statistics</div>
+      <div class="card__body">
+        <div class="personnel-legend">50% Male &nbsp;&nbsp; 50% Female</div>
+        <div class="personnel-bars">
+          <div class="bar-row"><div class="bar-label">18-30</div><div class="bar bar--male" style="width:40%"></div><div class="bar bar--female" style="width:40%"></div></div>
+          <div class="bar-row"><div class="bar-label">31-40</div><div class="bar bar--male" style="width:25%"></div><div class="bar bar--female" style="width:25%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Travel Methods</div>
+      <div class="card__body">
+        <canvas id="travelChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard__center">
+    <!-- Traffic Map card removed ? markers are displayed directly on the map background -->
+  </div>
+
+  <div class="dashboard__right">
+    <div class="card">
+      <div class="card__title">Info Overview</div>
+      <div class="info-tiles">
+        <div class="tile"><div class="tile__num">540</div><div class="tile__label">Members</div></div>
+        <div class="tile"><div class="tile__num">72</div><div class="tile__label">Visitors</div></div>
+        <div class="tile"><div class="tile__num">50</div><div class="tile__label">Online Devices</div></div>
+        <div class="tile"><div class="tile__num">50</div><div class="tile__label">Total Devices</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Realtime Recognition</div>
+      <div class="realtime-list">
+        <% for(let i=0;i<6;i++){ %>
+          <div class="realtime-row">
+            <div class="avatar"></div>
+            <div class="realtime-info">
+              <div class="name">John Doe</div>
+              <div class="time">2026-01-02 14:28:06</div>
+            </div>
+            <div class="realtime-thumb"></div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+  const tctx = document.getElementById('travelChart');
+  if(tctx){
+    new Chart(tctx, {
+      type: 'line',
+      data: { labels:[0,1,2,3,4,5,6], datasets:[{ label:'Walk', data:[28,30,27,29,30,31,30], borderColor:'#1677ff', backgroundColor:'rgba(22,119,255,0.08)'} ,{ label:'Card', data:[12,9,17,10,8,14,11], borderColor:'#ff4dac', backgroundColor:'rgba(255,77,172,0.06)'}] },
+      options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, display:false }, x:{ display:false } } }
+    });
+  }
+
+  // sample device data (replace / inject real data from server)
+  window.deviceData = window.deviceData || [
+    { lat:1.4929, lng:103.7415, name:'Device 14', status:'Online', model:'DMCM00010-B', sn:'DMC M00010-BLC21E0014', img:'https://via.placeholder.com/64?text=Dev' },
+    { lat:1.4925, lng:103.7420, name:'Device 21', status:'Offline', model:'DMCM00020-A', sn:'DMC M00020-AXC11E0021', img:'https://via.placeholder.com/64?text=Dev' },
+    { lat:1.4933, lng:103.7410, name:'Device 03', status:'Online', model:'DMCM00003-X', sn:'DMC M00003-XLC31E0003', img:'https://via.placeholder.com/64?text=Dev' },
+    { lat:1.4922, lng:103.7418, name:'Device 07', status:'Online', model:'DMCM00007-Z', sn:'DMC M00007-ZLC61E0007', img:'https://via.placeholder.com/64?text=Dev' }
+  ];
+
+  function initMap(){
+    const mapEl = document.getElementById('leafletMap');
+    if(!mapEl || typeof google === 'undefined' || !google.maps) return;
+
+    const map = new google.maps.Map(mapEl, {
+      center: { lat: 1.4927, lng: 103.7414 },
+      zoom: 17,
+      disableDefaultUI: true,
+      gestureHandling: 'none'
+    });
+
+    const markers = [];
+    const infoWindow = new google.maps.InfoWindow({ disableAutoPan: true });
+    const wrap = document.querySelector('.dashboard-wrap');
+    const popup = document.createElement('div');
+    popup.className = 'device-popup';
+    popup.style.display = 'none';
+    if(wrap){ wrap.appendChild(popup); }
+
+    function showPopup(dev, pointOrEl){
+      let px = null;
+      let py = null;
+      if(pointOrEl && typeof pointOrEl.x === 'number' && typeof pointOrEl.y === 'number'){
+        px = pointOrEl.x;
+        py = pointOrEl.y;
+      } else if(pointOrEl && wrap){
+        const wrapRect = wrap.getBoundingClientRect();
+        const elRect = pointOrEl.getBoundingClientRect();
+        px = elRect.left - wrapRect.left + (elRect.width / 2);
+        py = elRect.top - wrapRect.top;
+      }
+      if(px === null || py === null) return;
+      popup.innerHTML = `
+        <div class="device-infowindow">
+          <div class="di-left"><img src="${dev.img || '/images/devices.png'}" alt="${dev.name}"/></div>
+          <div class="di-right">
+            <div class="di-name">${dev.name}</div>
+            <div class="di-status">Status: <span class="status-${dev.status.toLowerCase()}">${dev.status}</span></div>
+            <div class="di-model">Model: ${dev.model}</div>
+            <div class="di-sn">SN: ${dev.sn}</div>
+          </div>
+        </div>
+      `;
+      popup.style.display = 'block';
+      popup.style.left = (px) + 'px';
+      popup.style.top = (py - 80) + 'px';
+    }
+    function hidePopup(){ popup.style.display = 'none'; infoWindow.close(); }
+    let closeTimer = null;
+    function scheduleClose(){ if(closeTimer) clearTimeout(closeTimer); closeTimer = setTimeout(()=> hidePopup(), 450); }
+    function clearClose(){ if(closeTimer){ clearTimeout(closeTimer); closeTimer = null; } }
+
+    const deviceOverlays = [];
+    (window.deviceData || []).forEach(dev => {
+      const overlay = new google.maps.OverlayView();
+      overlay.onAdd = function(){
+          const div = document.createElement('div');
+          div.className = 'map-dot';
+          const pulse = document.createElement('span'); pulse.className = 'map-dot-pulse';
+          const img = document.createElement('img');
+          img.className = 'map-dot-img';
+          img.src = dev.img || '/images/devices.png';
+          img.alt = dev.name || '';
+          div.appendChild(pulse);
+          div.appendChild(img);
+
+          div.addEventListener('mouseover', ()=>{
+            clearClose();
+            div.classList.add('is-hover');
+            showPopup(dev, div);
+          });
+          div.addEventListener('mouseout', ()=>{
+            setTimeout(()=> div.classList.remove('is-hover'), 220);
+            scheduleClose();
+          });
+          div.addEventListener('click', ()=>{
+            clearClose();
+            div.classList.add('is-hover');
+            showPopup(dev, div);
+          });
+
+        this.div = div;
+        const panes = this.getPanes();
+        panes.overlayMouseTarget.appendChild(div);
+      };
+      overlay.draw = function(){
+        const projection = this.getProjection();
+        if(!projection) return;
+        const pos = projection.fromLatLngToDivPixel(new google.maps.LatLng(dev.lat, dev.lng));
+        const div = this.div;
+        if(div){
+          div.style.left = (pos.x) + 'px';
+          div.style.top = (pos.y) + 'px';
+          div.style.transform = 'translate(-50%, -50%)';
+        }
+      };
+      overlay.onRemove = function(){ if(this.div && this.div.parentNode) this.div.parentNode.removeChild(this.div); };
+      overlay.setMap(map);
+      markers.push(overlay);
+      deviceOverlays.push({ dev, overlay });
+    });
+
+    infoWindow.addListener('domready', () => {
+      const iw = document.querySelector('.gm-style-iw');
+      if(!iw) return;
+      iw.addEventListener('mouseover', clearClose);
+      iw.addEventListener('mouseout', scheduleClose);
+    });
+
+    const toggleBtn = document.getElementById('mapToggle');
+    let interactive = false;
+    function setInteractive(on){
+      if(on){
+        map.setOptions({ gestureHandling: 'auto', zoomControl: true });
+        toggleBtn.textContent = 'Map: On'; toggleBtn.classList.add('is-on');
+      } else {
+        map.setOptions({ gestureHandling: 'none', zoomControl: false });
+        toggleBtn.textContent = 'Map: Off'; toggleBtn.classList.remove('is-on');
+      }
+      interactive = !!on;
+    }
+    setInteractive(false);
+
+    toggleBtn.addEventListener('click', ()=> setInteractive(!interactive));
+
+    const mapDiv = map.getDiv();
+    function onMapMouseMove(e){
+      if(!map || !deviceOverlays.length) return;
+      const rect = mapDiv.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      let nearest = null; let nearestDist = Infinity;
+      deviceOverlays.forEach(({dev, overlay}) => {
+        const proj = overlay.getProjection();
+        if(!proj) return;
+        const p = proj.fromLatLngToDivPixel(new google.maps.LatLng(dev.lat, dev.lng));
+        const dx = p.x - x; const dy = p.y - y; const d = Math.sqrt(dx*dx + dy*dy);
+        if(d < nearestDist){ nearestDist = d; nearest = {dev, overlay, d}; }
+      });
+
+      const THRESH = 24;
+      if(nearest && nearestDist <= THRESH){
+        const {dev, overlay} = nearest;
+        const div = overlay.div;
+        if(div) div.classList.add('is-hover');
+        clearClose();
+        infoWindow.setContent(`
+          <div class="device-infowindow">
+            <div class="di-left"><img src="${nearest.dev.img || '/images/devices.png'}" alt="${nearest.dev.name}"/></div>
+            <div class="di-right">
+              <div class="di-name">${nearest.dev.name}</div>
+              <div class="di-status">Status: <span class="status-${nearest.dev.status.toLowerCase()}">${nearest.dev.status}</span></div>
+              <div class="di-model">Model: ${nearest.dev.model}</div>
+              <div class="di-sn">SN: ${nearest.dev.sn}</div>
+            </div>
+          </div>
+        `);
+        infoWindow.setPosition(new google.maps.LatLng(nearest.dev.lat, nearest.dev.lng));
+        infoWindow.open(map);
+      } else {
+        deviceOverlays.forEach(({overlay})=>{ if(overlay.div) overlay.div.classList.remove('is-hover'); });
+        scheduleClose();
+      }
+    }
+
+    mapDiv.addEventListener('mousemove', onMapMouseMove);
+    mapDiv.addEventListener('mouseleave', ()=>{
+      deviceOverlays.forEach(({overlay})=>{ if(overlay.div) overlay.div.classList.remove('is-hover'); });
+      scheduleClose();
+    });
+
+    function resizeMap(){ setTimeout(()=> google.maps.event.trigger(map,'resize'), 300); }
+    window.addEventListener('resize', resizeMap);
+    resizeMap();
+  }
+
+  (function(){
+    try{
+      const key = '<%= typeof googleMapsKey !== "undefined" ? googleMapsKey : "YOUR_GOOGLE_MAPS_API_KEY_HERE" %>';
+      const scriptUrl = 'https://maps.googleapis.com/maps/api/js' + (key?('?key='+key):'') + '&callback=initMap';
+      const s = document.createElement('script'); s.src = scriptUrl; s.async = true; s.defer = true; document.head.appendChild(s);
+    }catch(e){ console.warn('Failed to inject Google Maps script', e); }
+  })();
+  setTimeout(()=>{
+    if(typeof google === 'undefined' || !google.maps){
+      console.warn('Google Maps not available — falling back to static map overlay');
+      initStaticMapFallback();
+    }
+  }, 1500);
+
+  function initStaticMapFallback(){
+    const wrap = document.querySelector('.dashboard-wrap');
+    if(!wrap) return;
+    wrap.style.backgroundImage = "url('/images/map.svg')";
+    wrap.style.backgroundSize = 'cover';
+    wrap.style.backgroundPosition = 'center';
+
+    const data = window.deviceData || [];
+    if(!data.length) return;
+    const lats = data.map(d=>d.lat); const lngs = data.map(d=>d.lng);
+    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+    const padLat = (maxLat - minLat) * 0.12 || 0.001;
+    const padLng = (maxLng - minLng) * 0.12 || 0.001;
+    const top = maxLat + padLat, bottom = minLat - padLat, left = minLng - padLng, right = maxLng + padLng;
+
+    const popup = document.createElement('div');
+    popup.className = 'device-popup';
+    popup.style.display = 'none';
+    wrap.appendChild(popup);
+
+    data.forEach(dev=>{
+      const el = document.createElement('div'); el.className='map-dot';
+      const pulse = document.createElement('span'); pulse.className='map-dot-pulse';
+      const img = document.createElement('img'); img.className='map-dot-img'; img.src=dev.img||'/images/devices.png';
+      el.appendChild(pulse); el.appendChild(img);
+      wrap.appendChild(el);
+
+      function position(){
+        const rect = wrap.getBoundingClientRect();
+        const nx = ( (dev.lng - left) / (right - left) );
+        const ny = ( (top - dev.lat) / (top - bottom) );
+        el.style.left = (rect.width * nx) + 'px';
+        el.style.top = (rect.height * ny) + 'px';
+        el.style.transform='translate(-50%,-50%)';
+      }
+      position();
+      window.addEventListener('resize', position);
+
+      el.addEventListener('mouseover', ()=>{
+        el.classList.add('is-hover');
+        const rect = wrap.getBoundingClientRect();
+        const nx = ( (dev.lng - left) / (right - left) );
+        const ny = ( (top - dev.lat) / (top - bottom) );
+        popup.innerHTML = `
+          <div class="device-infowindow">
+            <div class="di-left"><img src="${dev.img||'/images/devices.png'}" alt="${dev.name}"/></div>
+            <div class="di-right">
+              <div class="di-name">${dev.name}</div>
+              <div class="di-status">Status: <span class="status-${dev.status.toLowerCase()}">${dev.status}</span></div>
+              <div class="di-model">Model: ${dev.model}</div>
+              <div class="di-sn">SN: ${dev.sn}</div>
+            </div>
+          </div>
+        `;
+        popup.style.left = (rect.width * nx) + 'px';
+        popup.style.top = (rect.height * ny - 80) + 'px';
+        popup.style.display='block';
+      });
+      el.addEventListener('mouseout', ()=>{ el.classList.remove('is-hover'); popup.style.display='none'; });
+    });
+  }
+</script>
