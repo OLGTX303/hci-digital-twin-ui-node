@@ -1,4 +1,4 @@
-# DUMU UI (Node.js)
+# HCI UI (Node.js)
 
 A Node.js (Express + EJS) UI scaffold that mirrors the DUMU platform layout:
 - Left sidebar menu
